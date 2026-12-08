@@ -3,16 +3,22 @@ import { MapPin, Phone, Mail, Shield } from 'lucide-react';
 import { BrandCrest } from './BrandCrest';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
-import { AppLink } from '../context/RouterContext';
+import { AppLink, useRouter } from '../context/RouterContext';
 
 export function Footer() {
   const { t, pick } = useLocale();
   const { settings } = usePublicSite();
+  const { pathname } = useRouter();
   const year = new Date().getFullYear();
+  const needsBottomBarSpace = pathname !== '/booking' && pathname !== '/reserver';
 
   return (
-    <footer className="bg-[#1C2B23] text-[#F7F4EE] border-t border-[#D4AF63]/22">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-20">
+    <footer
+      className={`bg-[#18271F] text-[#F6F2EA] border-t border-[#D9B66B]/22 ${
+        needsBottomBarSpace ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0' : ''
+      }`}
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-14 border-b border-[#F7F4EE]/12">
           {/* Identity Column */}
           <div className="md:col-span-5 space-y-5">

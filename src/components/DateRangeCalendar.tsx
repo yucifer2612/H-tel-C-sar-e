@@ -39,13 +39,11 @@ export function DateRangeCalendar({
   const intlLocale = locale === 'ar' ? 'ar-DZ' : locale === 'en' ? 'en-GB' : 'fr-FR';
 
   const weekdays = useMemo(() => {
-    const labels =
-      locale === 'ar'
-        ? ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح']
-        : locale === 'en'
-          ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
-          : ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'];
-    return labels;
+    return locale === 'ar'
+      ? ['إث', 'ثل', 'أر', 'خم', 'جم', 'سب', 'أح']
+      : locale === 'en'
+        ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+        : ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di'];
   }, [locale]);
 
   const shiftMonth = (delta: number) => {
@@ -97,18 +95,24 @@ export function DateRangeCalendar({
 
   const legend = {
     fr: {
+      prev: 'Mois précédent',
+      next: 'Mois suivant',
       promptStart: 'Sélectionnez votre date d’arrivée',
       promptEnd: 'Sélectionnez votre date de départ',
       weekend: 'Ven / Sam : tarif week-end',
       nightsLabel: (n: number) => `${n} nuit${n > 1 ? 's' : ''}`,
     },
     en: {
+      prev: 'Previous month',
+      next: 'Next month',
       promptStart: 'Select your check-in date',
       promptEnd: 'Select your check-out date',
       weekend: 'Fri / Sat: weekend rate',
       nightsLabel: (n: number) => `${n} night${n > 1 ? 's' : ''}`,
     },
     ar: {
+      prev: 'الشهر السابق',
+      next: 'الشهر التالي',
       promptStart: 'اختر تاريخ الوصول',
       promptEnd: 'اختر تاريخ المغادرة',
       weekend: 'الجمعة / السبت: تعريفة عطلة نهاية الأسبوع',
@@ -117,21 +121,25 @@ export function DateRangeCalendar({
   }[locale];
 
   return (
-    <div className={`border border-hairline bg-surface-card p-5 sm:p-6 cs-shadow-soft ${className}`}>
+    <div className={`border border-hairline bg-surface-card p-4 sm:p-6 cs-shadow-soft ${className}`}>
       {/* Header Navigation */}
-      <div className="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-hairline">
+      <div className="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-hairline">
         <button
           type="button"
           onClick={() => shiftMonth(-1)}
-          aria-label="Mois précédent"
-          className="p-2 border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
+          aria-label={legend.prev}
+          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors shrink-0"
         >
           {isRtl ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
         </button>
 
-        <div className="text-center">
-          <p className="text-xs font-medium text-brass">
-            {selectingEnd ? legend.promptEnd : checkIn && checkOut ? `${formatDate(checkIn)} — ${formatDate(checkOut)}` : legend.promptStart}
+        <div className="text-center min-w-0">
+          <p className="text-xs font-medium text-brass truncate">
+            {selectingEnd
+              ? legend.promptEnd
+              : checkIn && checkOut
+                ? `${formatDate(checkIn)} — ${formatDate(checkOut)}`
+                : legend.promptStart}
           </p>
           {nights > 0 && (
             <p className="text-[11px] text-stone-muted mt-0.5 tabular-nums">
@@ -143,17 +151,20 @@ export function DateRangeCalendar({
         <button
           type="button"
           onClick={() => shiftMonth(1)}
-          aria-label="Mois suivant"
-          className="p-2 border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
+          aria-label={legend.next}
+          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors shrink-0"
         >
           {isRtl ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         </button>
       </div>
 
-      {/* Month Grids */}
-      <div className={`grid grid-cols-1 ${monthsToShow === 2 ? 'md:grid-cols-2' : ''} gap-8`}>
-        {months.map((m) => (
-          <div key={`${m.year}-${m.month}`}>
+      {/* Month Grids (1 compact month on mobile < md, 2 side-by-side months on tablet/desktop) */}
+      <div className={`grid grid-cols-1 ${monthsToShow === 2 ? 'md:grid-cols-2' : ''} gap-6 sm:gap-8`}>
+        {months.map((m, mIdx) => (
+          <div
+            key={`${m.year}-${m.month}`}
+            className={monthsToShow === 2 && mIdx === 1 ? 'hidden md:block' : ''}
+          >
             <p className="font-serif text-base text-iron-ink text-center capitalize mb-3">
               {m.title}
             </p>
@@ -171,7 +182,7 @@ export function DateRangeCalendar({
             </div>
             <div className="grid grid-cols-7 gap-1">
               {m.cells.map((iso, idx) => {
-                if (!iso) return <div key={`e-${idx}`} className="h-9" />;
+                if (!iso) return <div key={`e-${idx}`} className="h-10 sm:h-9" />;
                 const disabled = iso < today;
                 const isStart = iso === checkIn;
                 const isEnd = iso === checkOut;
@@ -188,7 +199,7 @@ export function DateRangeCalendar({
                     disabled={disabled}
                     onClick={() => handleDayClick(iso)}
                     onMouseEnter={() => selectingEnd && setHoverIso(iso)}
-                    className={`relative h-9 text-xs font-medium tabular-nums rounded-[2px] transition-colors flex items-center justify-center ${
+                    className={`relative h-10 sm:h-9 text-xs font-medium tabular-nums rounded-[2px] transition-colors flex items-center justify-center ${
                       disabled
                         ? 'text-stone-muted/35 cursor-not-allowed'
                         : isStart || isEnd

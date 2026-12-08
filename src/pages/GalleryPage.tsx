@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { HotelImage } from '../components/HotelImage';
 import { Lightbox } from '../components/Lightbox';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
@@ -13,16 +14,16 @@ export function GalleryPage() {
     category === 'all' ? gallery : gallery.filter((p) => p.category === category);
 
   return (
-    <div className="pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-16 lg:py-20 border-b border-[#D4AF63]/20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-4">
+    <div className="pt-[64px] lg:pt-[76px]">
+      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D4AF63]/20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <h1 className="type-display text-[#F7F4EE]">{t.gallery.title}</h1>
-          <p className="text-[#D4CEC2] max-w-[60ch] text-base sm:text-lg">{t.gallery.subtitle}</p>
+          <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.gallery.subtitle}</p>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-stone-canvas">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="py-12 sm:py-16 lg:py-24 bg-stone-canvas">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="flex flex-wrap gap-2 pb-10 border-b border-hairline">
             {(
               [
@@ -56,10 +57,11 @@ export function GalleryPage() {
                   onClick={() => setActiveIndex(idx)}
                   className="block overflow-hidden aspect-[4/3] w-full cursor-pointer"
                 >
-                  <img
+                  <HotelImage
                     src={photo.src}
                     alt={pick(photo.alt)}
-                    loading="lazy"
+                    crop="landscape"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 440px"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                 </button>

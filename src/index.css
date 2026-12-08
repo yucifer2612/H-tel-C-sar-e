@@ -34,6 +34,16 @@
   --cs-on-dark-muted: #C9C1B3;
   --cs-shadow-soft: 0 10px 34px -14px rgba(24, 39, 31, 0.14), 0 2px 8px -2px rgba(24, 39, 31, 0.06);
   --cs-shadow-elevated: 0 24px 64px -22px rgba(15, 25, 20, 0.28), 0 6px 18px -6px rgba(15, 25, 20, 0.1);
+
+  /* Editorial Spacing & Layout Rhythm Tokens */
+  --cs-header-h-mobile: 64px;
+  --cs-header-h-desktop: 76px;
+  --cs-gutter-mobile: 1rem;
+  --cs-gutter-tablet: 1.5rem;
+  --cs-gutter-desktop: 3rem;
+  --cs-section-gap-mobile: 3.5rem;
+  --cs-section-gap-desktop: 6.5rem;
+  --cs-bottom-bar-clearance: calc(4.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-theme="dark"] {
@@ -92,13 +102,14 @@ html[data-theme="dark"] {
     font-feature-settings: "liga" 1, "kern" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: rgba(217, 182, 107, 0.16);
     overflow-x: clip;
   }
 
   body {
     overflow-x: clip;
-    font-size: clamp(0.95rem, 0.92rem + 0.16vw, 1.03rem);
-    line-height: 1.74;
+    font-size: clamp(0.91rem, 0.89rem + 0.14vw, 1.01rem);
+    line-height: 1.68;
   }
 
   h1, h2 {
@@ -117,6 +128,7 @@ html[data-theme="dark"] {
   html[dir="rtl"] body {
     font-family: var(--font-arabic-sans);
     letter-spacing: 0;
+    line-height: 1.78;
   }
 
   html[dir="rtl"] h1,
@@ -127,7 +139,7 @@ html[data-theme="dark"] {
   html[dir="rtl"] .font-display {
     font-family: var(--font-arabic-serif);
     letter-spacing: 0 !important;
-    line-height: 1.42;
+    line-height: 1.38;
   }
 
   html[dir="rtl"] [class*="tracking-"] {
@@ -136,7 +148,7 @@ html[data-theme="dark"] {
 
   section[id],
   main[id] {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: 5.5rem;
   }
 
   :focus-visible {
@@ -154,211 +166,246 @@ html[data-theme="dark"] {
   }
 }
 
-/* Monumental Palace Typographic Scale */
-.type-display {
-  font-family: var(--font-display);
-  font-size: clamp(2.65rem, 2.05rem + 2.8vw, 4.9rem);
-  line-height: 1.06;
-  font-weight: 400;
-  letter-spacing: -0.024em;
-  text-wrap: balance;
-}
+/* ==========================================================================
+   COMPONENT LAYER — Properly layered for Tailwind CSS v4 utility overrides
+   ========================================================================== */
+@layer components {
+  /* Monumental Palace Typographic Scale (Mobile-tuned + Full Desktop Grandeur) */
+  .type-display {
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 1.55rem + 2.65vw, 4.9rem);
+    line-height: 1.08;
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
 
-.type-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 1.5rem + 1.55vw, 3.05rem);
-  line-height: 1.14;
-  font-weight: 400;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
+  .type-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.62rem, 1.32rem + 1.4vw, 3.05rem);
+    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
 
-.type-h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.32rem, 1.15rem + 0.65vw, 1.85rem);
-  line-height: 1.24;
-  font-weight: 400;
-  text-wrap: balance;
-}
+  .type-h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.24rem, 1.1rem + 0.62vw, 1.85rem);
+    line-height: 1.24;
+    font-weight: 400;
+    text-wrap: balance;
+  }
 
-html[dir="rtl"] .type-display,
-html[dir="rtl"] .type-h2,
-html[dir="rtl"] .type-h3 {
-  font-family: var(--font-arabic-serif);
-  line-height: 1.3;
-  letter-spacing: 0 !important;
-}
+  html[dir="rtl"] .type-display {
+    font-family: var(--font-arabic-serif);
+    font-size: clamp(2.05rem, 1.5rem + 2.4vw, 4.5rem);
+    line-height: 1.28;
+    letter-spacing: 0 !important;
+  }
 
-/* Architectural Surface Treatments */
-.cs-shadow-soft {
-  box-shadow: var(--cs-shadow-soft);
-}
+  html[dir="rtl"] .type-h2,
+  html[dir="rtl"] .type-h3 {
+    font-family: var(--font-arabic-serif);
+    line-height: 1.34;
+    letter-spacing: 0 !important;
+  }
 
-.cs-shadow-elevated {
-  box-shadow: var(--cs-shadow-elevated);
-}
+  /* Architectural Surface Treatments */
+  .cs-shadow-soft {
+    box-shadow: var(--cs-shadow-soft);
+  }
 
-.cs-editorial-frame {
-  position: relative;
-  border: 1px solid var(--cs-hairline);
-  background: var(--cs-card);
-  box-shadow: var(--cs-shadow-soft);
-}
+  .cs-shadow-elevated {
+    box-shadow: var(--cs-shadow-elevated);
+  }
 
-.cs-editorial-frame::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgba(159, 124, 56, 0.22);
-  pointer-events: none;
-}
+  .cs-editorial-frame {
+    position: relative;
+    border: 1px solid var(--cs-hairline);
+    background: var(--cs-card);
+    box-shadow: var(--cs-shadow-soft);
+  }
 
-.cs-dropcap::first-letter {
-  font-family: var(--font-display);
-  float: inline-start;
-  font-size: 3.35rem;
-  line-height: 0.86;
-  padding-inline-end: 0.55rem;
-  padding-top: 0.25rem;
-  color: var(--cs-brass);
-  font-weight: 500;
-}
+  .cs-editorial-frame::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(159, 124, 56, 0.22);
+    pointer-events: none;
+  }
 
-html[dir="rtl"] .cs-dropcap::first-letter {
-  font-family: var(--font-arabic-serif);
-  float: none;
-  font-size: inherit;
-  line-height: inherit;
-  padding: 0;
-  color: inherit;
-}
+  .cs-dropcap::first-letter {
+    font-family: var(--font-display);
+    float: inline-start;
+    font-size: 2.75rem;
+    line-height: 0.88;
+    padding-inline-end: 0.5rem;
+    padding-top: 0.2rem;
+    color: var(--cs-brass);
+    font-weight: 500;
+  }
 
-.cs-ornament-rule {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-.cs-ornament-rule::before,
-.cs-ornament-rule::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(159, 124, 56, 0.45), transparent);
-}
+  @media (min-width: 640px) {
+    .cs-dropcap::first-letter {
+      font-size: 3.35rem;
+      line-height: 0.86;
+      padding-inline-end: 0.55rem;
+      padding-top: 0.25rem;
+    }
+  }
 
-/* Subtle Mineral Grain Background */
-.cs-mineral-surface {
-  background-image:
-    radial-gradient(rgba(159, 124, 56, 0.045) 1px, transparent 0),
-    radial-gradient(rgba(24, 39, 31, 0.025) 1px, transparent 0);
-  background-size: 36px 36px;
-  background-position: 0 0, 18px 18px;
-}
+  html[dir="rtl"] .cs-dropcap::first-letter {
+    font-family: var(--font-arabic-serif);
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0;
+    color: inherit;
+  }
 
-/* Refined Architectural Buttons */
-.cs-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1.8rem;
-  background-color: var(--cs-cypress);
-  color: #F6F2EA;
-  border: 1px solid var(--cs-cypress);
-  border-radius: 2px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.015em;
-  transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
-  cursor: pointer;
-}
-.cs-btn-primary:hover:not(:disabled) {
-  background-color: var(--cs-cypress-deep);
-  border-color: var(--cs-brass-bright);
-  box-shadow: 0 10px 24px -10px rgba(15, 25, 20, 0.45);
-  transform: translateY(-1px);
-}
-html[data-theme="dark"] .cs-btn-primary {
-  background-color: #D9B66B;
-  border-color: #D9B66B;
-  color: #0F1914;
-}
-html[data-theme="dark"] .cs-btn-primary:hover:not(:disabled) {
-  background-color: #E8CA85;
-  border-color: #E8CA85;
-}
+  .cs-ornament-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .cs-ornament-rule::before,
+  .cs-ornament-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(159, 124, 56, 0.45), transparent);
+  }
 
-.cs-btn-brass {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1.8rem;
-  background: linear-gradient(180deg, #E2C176 0%, #CFA854 100%);
-  color: #0F1914;
-  border: 1px solid #DFBD70;
-  border-radius: 2px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.015em;
-  box-shadow: 0 10px 26px -12px rgba(217, 182, 107, 0.55);
-  transition: filter 200ms ease, transform 220ms ease, box-shadow 220ms ease;
-  cursor: pointer;
-}
-.cs-btn-brass:hover:not(:disabled) {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px -10px rgba(217, 182, 107, 0.65);
-}
+  /* Subtle Mineral Grain Background */
+  .cs-mineral-surface {
+    background-image:
+      radial-gradient(rgba(159, 124, 56, 0.045) 1px, transparent 0),
+      radial-gradient(rgba(24, 39, 31, 0.025) 1px, transparent 0);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px;
+  }
 
-.cs-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.82rem 1.7rem;
-  background-color: transparent;
-  color: var(--cs-ink);
-  border: 1px solid var(--cs-hairline-strong);
-  border-radius: 2px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
-  cursor: pointer;
-}
-.cs-btn-outline:hover:not(:disabled) {
-  border-color: var(--cs-brass);
-  color: var(--cs-brass);
-  background-color: rgba(159, 124, 56, 0.06);
-}
+  /* Refined Architectural Buttons */
+  .cs-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.78rem 1.5rem;
+    background-color: var(--cs-cypress);
+    color: #F6F2EA;
+    border: 1px solid var(--cs-cypress);
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    line-height: 1.2;
+    transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+    cursor: pointer;
+  }
+  .cs-btn-primary:hover:not(:disabled) {
+    background-color: var(--cs-cypress-deep);
+    border-color: var(--cs-brass-bright);
+    box-shadow: 0 10px 24px -10px rgba(15, 25, 20, 0.45);
+    transform: translateY(-1px);
+  }
+  html[data-theme="dark"] .cs-btn-primary {
+    background-color: #D9B66B;
+    border-color: #D9B66B;
+    color: #0F1914;
+  }
+  html[data-theme="dark"] .cs-btn-primary:hover:not(:disabled) {
+    background-color: #E8CA85;
+    border-color: #E8CA85;
+  }
 
-.cs-btn-outline-light {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  padding: 0.82rem 1.7rem;
-  background-color: rgba(15, 25, 20, 0.34);
-  backdrop-filter: blur(8px);
-  color: #F6F2EA;
-  border: 1px solid rgba(246, 242, 234, 0.38);
-  border-radius: 2px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: border-color 200ms ease, background-color 200ms ease;
-  cursor: pointer;
-}
-.cs-btn-outline-light:hover:not(:disabled) {
-  border-color: #D9B66B;
-  background-color: rgba(217, 182, 107, 0.16);
-}
+  .cs-btn-brass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.78rem 1.5rem;
+    background: linear-gradient(180deg, #E2C176 0%, #CFA854 100%);
+    color: #0F1914;
+    border: 1px solid #DFBD70;
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.2;
+    box-shadow: 0 10px 26px -12px rgba(217, 182, 107, 0.55);
+    transition: filter 200ms ease, transform 220ms ease, box-shadow 220ms ease;
+    cursor: pointer;
+  }
+  .cs-btn-brass:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -10px rgba(217, 182, 107, 0.65);
+  }
 
-/* Signature Arched Portal Frame */
-.cs-arch-frame {
-  border-top-left-radius: 999px;
-  border-top-right-radius: 999px;
-  border-bottom-left-radius: 2px;
-  border-bottom-right-radius: 2px;
+  .cs-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.45rem;
+    background-color: transparent;
+    color: var(--cs-ink);
+    border: 1px solid var(--cs-hairline-strong);
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+    cursor: pointer;
+  }
+  .cs-btn-outline:hover:not(:disabled) {
+    border-color: var(--cs-brass);
+    color: var(--cs-brass);
+    background-color: rgba(159, 124, 56, 0.06);
+  }
+
+  .cs-btn-outline-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.45rem;
+    background-color: rgba(15, 25, 20, 0.42);
+    backdrop-filter: blur(8px);
+    color: #F6F2EA;
+    border: 1px solid rgba(246, 242, 234, 0.36);
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease;
+    cursor: pointer;
+  }
+  .cs-btn-outline-light:hover:not(:disabled) {
+    border-color: #D9B66B;
+    background-color: rgba(217, 182, 107, 0.16);
+  }
+
+  @media (min-width: 640px) {
+    .cs-btn-primary,
+    .cs-btn-brass {
+      padding: 0.85rem 1.8rem;
+    }
+    .cs-btn-outline,
+    .cs-btn-outline-light {
+      padding: 0.82rem 1.7rem;
+    }
+  }
+
+  /* Signature Arched Portal Frame */
+  .cs-arch-frame {
+    border-top-left-radius: 999px;
+    border-top-right-radius: 999px;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
 }
 
 .leaflet-container {

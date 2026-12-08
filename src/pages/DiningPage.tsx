@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock } from 'lucide-react';
+import { HotelImage } from '../components/HotelImage';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { submitPublicInquiry } from '../services/api';
@@ -43,26 +44,29 @@ export function DiningPage() {
   };
 
   return (
-    <div className="pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-16 lg:py-20 border-b border-[#D4AF63]/20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-4">
+    <div className="pt-[64px] lg:pt-[76px]">
+      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D4AF63]/20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <h1 className="type-display text-[#F7F4EE]">{t.dining.title}</h1>
-          <p className="text-[#D4CEC2] max-w-[60ch] text-base sm:text-lg">{t.dining.subtitle}</p>
+          <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.dining.subtitle}</p>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-stone-canvas">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-20">
+      <section className="py-12 sm:py-16 lg:py-24 bg-stone-canvas">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-14 sm:space-y-20">
           {diningVenues.map((venue, idx) => (
             <article
               key={venue.id}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center pb-16 border-b border-hairline last:border-b-0"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-center pb-12 sm:pb-16 border-b border-hairline last:border-b-0"
             >
               <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                 <div className="overflow-hidden border border-hairline">
-                  <img
+                  <HotelImage
                     src={venue.imageUrl}
                     alt={pick(venue.name)}
+                    crop="landscape"
+                    priority={idx === 0}
+                    sizes="(max-width: 1024px) 100vw, 680px"
                     className="w-full aspect-[4/3] object-cover"
                   />
                 </div>
@@ -115,7 +119,7 @@ export function DiningPage() {
           ))}
 
           {/* Table & Group Dining Inquiry Desk */}
-          <div className="p-8 sm:p-10 border border-hairline bg-alabaster max-w-3xl">
+          <div className="p-5 sm:p-8 lg:p-10 border border-hairline bg-alabaster max-w-3xl">
             <h2 className="type-h3 text-iron-ink">{t.dining.inquiryTitle}</h2>
             <p className="mt-2 text-sm text-stone-muted">{t.dining.inquirySubtitle}</p>
 
@@ -139,7 +143,7 @@ export function DiningPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>
@@ -149,7 +153,7 @@ export function DiningPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                 </div>
@@ -159,7 +163,7 @@ export function DiningPage() {
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                   />
                 </div>
                 <div>
@@ -170,7 +174,7 @@ export function DiningPage() {
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                    className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                   />
                 </div>
                 {error && <p className="text-xs text-crimson">{error}</p>}

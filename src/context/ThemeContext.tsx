@@ -34,6 +34,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       document.documentElement.classList.remove('dark');
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0D1511' : '#18271F');
+    }
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {

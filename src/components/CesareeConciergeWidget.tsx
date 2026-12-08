@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BrandCrest } from './BrandCrest';
+import { HotelImage } from './HotelImage';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { useRouter } from '../context/RouterContext';
@@ -105,8 +106,15 @@ function stripMarkdownForSpeech(raw: string): string {
 export function CesareeConciergeWidget() {
   const { t, locale, formatMoney } = useLocale();
   const { aiConfig, settings } = usePublicSite();
-  const { navigate } = useRouter();
-  const { conciergeOpen, setConciergeOpen, conciergeInitialTab, patchBookingDraft } = useSiteControl();
+  const { navigate, pathname } = useRouter();
+  const {
+    conciergeOpen,
+    setConciergeOpen,
+    conciergeInitialTab,
+    patchBookingDraft,
+    mobileMenuOpen,
+    mobileBarVisible,
+  } = useSiteControl();
   const prefersReduced = useReducedMotion();
 
   const [activeTab, setActiveTab] = useState<'chat' | 'voice' | 'reception'>('chat');
@@ -115,6 +123,7 @@ export function CesareeConciergeWidget() {
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [chatError, setChatError] = useState('');
+  const [mobileSheetMaxH, setMobileSheetMaxH] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -147,6 +156,47 @@ export function CesareeConciergeWidget() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, streaming]);
+
+  // Mobile keyboard & visualViewport adaptation + body scroll lock on small screens
+  useEffect(() => {
+    if (!conciergeOpen) {
+      setMobileSheetMaxH(null);
+      return;
+    }
+
+    const isSmallViewport = () => window.innerWidth < 640;
+    const prevOverflow = document.body.style.overflow;
+    if (isSmallViewport()) {
+      document.body.style.overflow = 'hidden';
+    }
+
+    const syncViewport = () => {
+      if (!isSmallViewport()) {
+        setMobileSheetMaxH(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      const avail = vv ? Math.floor(vv.height) : window.innerHeight;
+      setMobileSheetMaxH(Math.max(320, Math.min(avail - 12, Math.floor(window.innerHeight * 0.88))));
+    };
+
+    syncViewport();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', syncViewport);
+    window.addEventListener('resize', syncViewport);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConciergeOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      vv?.removeEventListener('resize', syncViewport);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [conciergeOpen, setConciergeOpen]);
 
   const stopVoiceHardware = useCallback(() => {
     try {
@@ -483,443 +533,527 @@ export function CesareeConciergeWidget() {
     'Parlez-moi de l’histoire de l’hôtel et de Cherchell',
   ];
 
-  return (
-    <div className="fixed bottom-20 lg:bottom-4 end-4 lg:end-4 z-[65] no-print">
-      {/* Floating Concierge Launcher (Unified Compact Heritage Bar) */}
-      {!conciergeOpen && (
-        <div className="inline-flex items-center bg-[#18271F]/95 backdrop-blur-md border border-[#D9B66B]/45 hover:border-[#D9B66B]/80 shadow-[0_14px_32px_-12px_rgba(16,28,22,0.65)] rounded-[2px] overflow-hidden">
-          <button
-            type="button"
-            data-testid="concierge-voice-trigger"
-            onClick={() => {
-              setActiveTab('voice');
-              setConciergeOpen(true);
-            }}
-            aria-label={t.concierge.voiceTitle}
-            title={t.concierge.voiceTitle}
-            className="h-10 w-9 flex items-center justify-center text-[#D9B66B] hover:bg-[#101C16] border-e border-[#D9B66B]/25 cursor-pointer transition-colors"
-          >
-            <Mic className="w-3.5 h-3.5" />
-          </button>
+  const uiStrings = {
+    fr: { reset: 'Réinitialiser', close: 'Fermer', muted: 'Son coupé', voiceOn: 'Voix activée', shortName: 'Concierge' },
+    en: { reset: 'Reset conversation', close: 'Close', muted: 'Muted', voiceOn: 'Voice active', shortName: 'Concierge' },
+    ar: { reset: 'إعادة المحادثة', close: 'إغلاق', muted: 'الصوت مكتوم', voiceOn: 'الصوت مفعّل', shortName: 'الكونسيرج' },
+  }[locale];
 
+  // On mobile (< lg), hide floating launcher whenever the fixed bottom bar, mobile menu, or booking flow is active
+  // (on /booking, a dedicated in-flow Concierge button sits cleanly in the booking header so calendar & form fields stay 100% unobstructed).
+  const isBookingRoute = pathname === '/booking' || pathname === '/reserver';
+  const showMobileFloatingLauncher = !conciergeOpen && !mobileBarVisible && !mobileMenuOpen && !isBookingRoute;
+
+  return (
+    <>
+      {/* Floating Concierge Launcher */}
+      {!conciergeOpen && !mobileMenuOpen && (
+        <div
+          data-testid="concierge-floating-wrapper"
+          className={`fixed end-4 lg:end-5 z-[60] no-print bottom-[calc(0.85rem+env(safe-area-inset-bottom,0px))] lg:bottom-5 ${
+            showMobileFloatingLauncher ? 'block' : 'hidden lg:block'
+          }`}
+        >
+          {/* Mobile: Single sleek unified Concierge entry point (zero dual-button clutter) */}
           <button
             type="button"
-            data-testid="concierge-launcher-btn"
+            data-testid="concierge-mobile-launcher"
             onClick={() => {
               setActiveTab('chat');
               setConciergeOpen(true);
             }}
-            className="h-10 px-3 flex items-center gap-1.5 text-[#FAF7F2] hover:bg-[#101C16] cursor-pointer transition-colors"
+            aria-label={t.concierge.title}
+            className="lg:hidden inline-flex items-center gap-2 h-10 px-3.5 bg-[#15221B]/94 backdrop-blur-md text-[#F6F2EA] border border-[#D9B66B]/48 hover:border-[#D9B66B] shadow-[0_12px_28px_-10px_rgba(8,14,11,0.7)] rounded-[2px] transition-colors cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B] animate-pulse" aria-hidden="true" />
-            <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" />
-            <span className="text-xs font-medium tracking-wide">
-              {locale === 'ar' ? 'الكونسيرج' : 'Concierge'}
-            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B]" aria-hidden="true" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" aria-hidden="true" />
+            <span className="text-xs font-medium tracking-wide">{uiStrings.shortName}</span>
+            <span className="w-[1px] h-3.5 bg-[#D9B66B]/28" aria-hidden="true" />
+            <Mic className="w-3.5 h-3.5 text-[#D9B66B]/90" aria-hidden="true" />
           </button>
+
+          {/* Desktop: Preserved Heritage Dual-Trigger Bar */}
+          <div className="hidden lg:inline-flex items-center bg-[#18271F]/95 backdrop-blur-md border border-[#D9B66B]/45 hover:border-[#D9B66B]/80 shadow-[0_14px_32px_-12px_rgba(16,28,22,0.65)] rounded-[2px] overflow-hidden">
+            <button
+              type="button"
+              data-testid="concierge-voice-trigger"
+              onClick={() => {
+                setActiveTab('voice');
+                setConciergeOpen(true);
+              }}
+              aria-label={t.concierge.voiceTitle}
+              title={t.concierge.voiceTitle}
+              className="h-10 w-10 flex items-center justify-center text-[#D9B66B] hover:bg-[#101C16] border-e border-[#D9B66B]/25 cursor-pointer transition-colors"
+            >
+              <Mic className="w-4 h-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="concierge-launcher-btn"
+              onClick={() => {
+                setActiveTab('chat');
+                setConciergeOpen(true);
+              }}
+              className="h-10 px-3.5 flex items-center gap-2 text-[#FAF7F2] hover:bg-[#101C16] cursor-pointer transition-colors"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B]" aria-hidden="true" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" aria-hidden="true" />
+              <span className="text-xs font-medium tracking-wide">{uiStrings.shortName}</span>
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Concierge Drawer */}
+      {/* Concierge Conversation Sheet (Mobile Bottom Sheet / Desktop Floating Drawer) */}
       <AnimatePresence>
         {conciergeOpen && (
-          <motion.aside
-            initial={prefersReduced ? false : { opacity: 0, y: 16, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.2 }}
-            role="dialog"
-            aria-label={t.concierge.title}
-            className="w-[calc(100vw-2rem)] sm:w-[420px] h-[min(640px,calc(100vh-5rem))] bg-alabaster border border-hairline shadow-2xl flex flex-col overflow-hidden rounded-[2px]"
-          >
-            {/* Header */}
-            <div className="px-4 py-3.5 bg-[#1C2B23] text-[#F7F4EE] border-b border-[#D4AF63]/25 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <BrandCrest size="sm" showWordmark={false} />
-                <div className="min-w-0">
-                  <p className="font-serif text-sm text-[#F7F4EE] truncate">{t.concierge.title}</p>
-                  <p className="text-[11px] text-[#D4AF63] truncate">{t.concierge.subtitle}</p>
+          <>
+            {/* Mobile Scrim */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setConciergeOpen(false)}
+              aria-hidden="true"
+              className="sm:hidden fixed inset-0 z-[78] bg-[#080E0B]/60 backdrop-blur-[2px] no-print"
+            />
+
+            <motion.aside
+              initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.concierge.title}
+              data-testid="concierge-dialog"
+              style={mobileSheetMaxH ? { height: `${mobileSheetMaxH}px`, maxHeight: `${mobileSheetMaxH}px` } : undefined}
+              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-5 sm:end-5 z-[80] w-full sm:w-[420px] h-[85dvh] sm:h-[min(640px,calc(100vh-3.5rem))] bg-alabaster border-t sm:border border-hairline-strong shadow-[0_24px_64px_rgba(8,14,11,0.48)] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[2px] no-print"
+            >
+              {/* Header */}
+              <div className="px-4 py-3 bg-[#15221B] text-[#F6F2EA] border-b border-[#D9B66B]/25 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BrandCrest size="xs" showWordmark={false} />
+                  <div className="min-w-0">
+                    <p className="font-serif text-sm text-[#F6F2EA] truncate">{t.concierge.title}</p>
+                    <p className="text-[11px] text-[#D9B66B] truncate">{t.concierge.subtitle}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMessages([]);
+                      setConversationId('');
+                      setChatError('');
+                    }}
+                    title={uiStrings.reset}
+                    aria-label={uiStrings.reset}
+                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#D9B66B] rounded-[2px] cursor-pointer transition-colors"
+                  >
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConciergeOpen(false)}
+                    data-testid="concierge-close-btn"
+                    aria-label={uiStrings.close}
+                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#F6F2EA] rounded-[2px] cursor-pointer transition-colors"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMessages([]);
-                    setConversationId('');
-                    setChatError('');
-                  }}
-                  title="Réinitialiser"
-                  className="p-1.5 text-[#C8C1B4] hover:text-[#D4AF63] cursor-pointer"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConciergeOpen(false)}
-                  aria-label="Fermer"
-                  className="p-1.5 text-[#C8C1B4] hover:text-[#F7F4EE] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+
+              {/* Mode Tabs */}
+              <div className="grid grid-cols-3 border-b border-hairline bg-stone-canvas text-xs font-medium shrink-0">
+                {(
+                  [
+                    ['chat', t.concierge.tabChat, MessageSquare],
+                    ['voice', t.concierge.tabVoice, Mic],
+                    ['reception', t.concierge.tabReception, PhoneCall],
+                  ] as const
+                ).map(([tab, label, Icon]) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    data-testid={`concierge-tab-${tab}`}
+                    onClick={() => setActiveTab(tab)}
+                    className={`min-h-[44px] py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
+                      activeTab === tab
+                        ? 'border-brass text-iron-ink bg-alabaster font-semibold'
+                        : 'border-transparent text-stone-muted hover:text-iron-ink'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                ))}
               </div>
-            </div>
 
-            {/* Mode Tabs */}
-            <div className="grid grid-cols-3 border-b border-hairline bg-stone-canvas text-xs font-medium">
-              {(
-                [
-                  ['chat', t.concierge.tabChat, MessageSquare],
-                  ['voice', t.concierge.tabVoice, Mic],
-                  ['reception', t.concierge.tabReception, PhoneCall],
-                ] as const
-              ).map(([tab, label, Icon]) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveTab(tab)}
-                  className={`py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
-                    activeTab === tab
-                      ? 'border-brass text-iron-ink bg-alabaster'
-                      : 'border-transparent text-stone-muted hover:text-iron-ink'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* TAB 1: TEXT CHAT */}
-            {activeTab === 'chat' && (
-              <>
-                <div ref={scrollRef} aria-live="polite" className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
-                  {messages.length === 0 ? (
-                    <div className="space-y-4 py-2">
-                      <p className="font-serif text-base text-iron-ink">
-                        {aiConfig?.greetings?.[locale]?.title || t.concierge.title}
-                      </p>
-                      <p className="text-xs text-stone-muted leading-relaxed">
-                        {aiConfig?.greetings?.[locale]?.subtitle}
-                      </p>
-                      <div className="space-y-2 pt-2">
-                        {suggestions.map((q) => (
-                          <button
-                            key={q}
-                            type="button"
-                            onClick={() => void sendMessage(q, 'text')}
-                            className="w-full text-start px-3.5 py-2.5 text-xs border border-hairline bg-surface-card hover:border-brass text-iron-ink rounded-[2px] transition-colors cursor-pointer"
-                          >
-                            {q}
-                          </button>
-                        ))}
+              {/* TAB 1: TEXT CHAT */}
+              {activeTab === 'chat' && (
+                <>
+                  <div
+                    ref={scrollRef}
+                    aria-live="polite"
+                    className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4"
+                  >
+                    {messages.length === 0 ? (
+                      <div className="space-y-3.5 py-1">
+                        <p className="font-serif text-base text-iron-ink">
+                          {aiConfig?.greetings?.[locale]?.title || t.concierge.title}
+                        </p>
+                        <p className="text-xs text-stone-muted leading-relaxed">
+                          {aiConfig?.greetings?.[locale]?.subtitle}
+                        </p>
+                        <div className="space-y-2 pt-1.5">
+                          {suggestions.map((q) => (
+                            <button
+                              key={q}
+                              type="button"
+                              onClick={() => void sendMessage(q, 'text')}
+                              className="w-full text-start min-h-[42px] px-3.5 py-2.5 text-xs border border-hairline bg-surface-card hover:border-brass text-iron-ink rounded-[2px] transition-colors cursor-pointer"
+                            >
+                              {q}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    messages.map((msg) => (
-                      <div
-                        key={msg.id}
-                        className={`flex flex-col ${
-                          msg.role === 'user' ? 'items-end' : 'items-start'
-                        }`}
-                      >
+                    ) : (
+                      messages.map((msg) => (
                         <div
-                          className={`max-w-[90%] px-3.5 py-2.5 text-sm leading-relaxed space-y-1.5 rounded-[2px] ${
-                            msg.role === 'user'
-                              ? 'bg-cypress text-[#F7F4EE]'
-                              : 'bg-surface-card border border-hairline text-iron-ink'
+                          key={msg.id}
+                          className={`flex flex-col ${
+                            msg.role === 'user' ? 'items-end' : 'items-start'
                           }`}
                         >
-                          {msg.content ? (
-                            msg.role === 'assistant' ? (
-                              renderLightMarkdown(msg.content)
+                          <div
+                            className={`max-w-[90%] px-3.5 py-2.5 text-sm leading-relaxed space-y-1.5 rounded-[2px] ${
+                              msg.role === 'user'
+                                ? 'bg-cypress text-[#F6F2EA]'
+                                : 'bg-surface-card border border-hairline text-iron-ink'
+                            }`}
+                          >
+                            {msg.content ? (
+                              msg.role === 'assistant' ? (
+                                renderLightMarkdown(msg.content)
+                              ) : (
+                                msg.content
+                              )
                             ) : (
-                              msg.content
-                            )
-                          ) : (
-                            <span className="inline-flex items-center gap-2 text-xs text-stone-muted">
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              …
-                            </span>
-                          )}
-                        </div>
+                              <span className="inline-flex items-center gap-2 text-xs text-stone-muted">
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                …
+                              </span>
+                            )}
+                          </div>
 
-                        {/* Rich Grounded Cards */}
-                        {msg.role === 'assistant' && msg.artifacts && (
-                          <div className="mt-2 w-full space-y-2">
-                            {msg.artifacts.quote && (
-                              <div className="p-3 border border-brass/50 bg-stone-canvas text-xs space-y-1.5">
-                                <div className="flex justify-between font-medium text-iron-ink">
-                                  <span>{msg.artifacts.quote.roomName}</span>
-                                  <span className="tabular-nums text-brass">
-                                    {formatMoney(
-                                      msg.artifacts.quote.totalAmount,
-                                      msg.artifacts.quote.currency
-                                    )}
-                                  </span>
+                          {/* Rich Grounded Cards */}
+                          {msg.role === 'assistant' && msg.artifacts && (
+                            <div className="mt-2 w-full space-y-2">
+                              {msg.artifacts.quote && (
+                                <div className="p-3 border border-brass/50 bg-stone-canvas text-xs space-y-1.5">
+                                  <div className="flex justify-between font-medium text-iron-ink">
+                                    <span>{msg.artifacts.quote.roomName}</span>
+                                    <span className="tabular-nums text-brass">
+                                      {formatMoney(
+                                        msg.artifacts.quote.totalAmount,
+                                        msg.artifacts.quote.currency
+                                      )}
+                                    </span>
+                                  </div>
+                                  <p className="text-stone-muted tabular-nums">
+                                    {msg.artifacts.quote.checkIn} — {msg.artifacts.quote.checkOut} ·{' '}
+                                    {msg.artifacts.quote.availableCount} disp.
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setConciergeOpen(false);
+                                      navigate(
+                                        `/booking?room=${encodeURIComponent(msg.artifacts!.quote!.roomSlug)}&checkIn=${msg.artifacts!.quote!.checkIn}&checkOut=${msg.artifacts!.quote!.checkOut}`
+                                      );
+                                    }}
+                                    className="cs-btn-primary py-1.5 px-3 text-[11px]"
+                                  >
+                                    {t.nav.reserve}
+                                  </button>
                                 </div>
-                                <p className="text-stone-muted tabular-nums">
-                                  {msg.artifacts.quote.checkIn} — {msg.artifacts.quote.checkOut} ·{' '}
-                                  {msg.artifacts.quote.availableCount} disp.
-                                </p>
+                              )}
+
+                              {msg.artifacts.accommodations && msg.artifacts.accommodations.length > 0 && (
+                                <div className="grid grid-cols-2 gap-2">
+                                  {msg.artifacts.accommodations.slice(0, 4).map((r) => (
+                                    <button
+                                      key={r.slug}
+                                      type="button"
+                                      onClick={() => {
+                                        setConciergeOpen(false);
+                                        navigate(`/rooms/${r.slug}`);
+                                      }}
+                                      className="text-start border border-hairline bg-surface-card hover:border-brass overflow-hidden cursor-pointer"
+                                    >
+                                      <HotelImage
+                                        src={r.imageUrl}
+                                        alt={r.name}
+                                        crop="landscape"
+                                        sizes="180px"
+                                        pictureClassName="block w-full h-16 overflow-hidden"
+                                        className="w-full h-full object-cover"
+                                      />
+                                      <div className="p-2">
+                                        <p className="font-serif text-[11px] text-iron-ink line-clamp-1">
+                                          {r.name}
+                                        </p>
+                                        {settings.websiteIntegration.showPublicRates && r.basePrice > 0 && (
+                                          <p className="text-[10px] text-brass tabular-nums mt-0.5">
+                                            {formatMoney(r.basePrice, settings.currency)}
+                                          </p>
+                                        )}
+                                      </div>
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+
+                              {msg.artifacts.mapPreview && (
                                 <button
                                   type="button"
                                   onClick={() => {
                                     setConciergeOpen(false);
-                                    navigate(
-                                      `/booking?room=${encodeURIComponent(msg.artifacts!.quote!.roomSlug)}&checkIn=${msg.artifacts!.quote!.checkIn}&checkOut=${msg.artifacts!.quote!.checkOut}`
-                                    );
+                                    navigate('/contact');
                                   }}
-                                  className="cs-btn-primary py-1.5 px-3 text-[11px]"
+                                  className="w-full p-2.5 border border-hairline bg-surface-card hover:border-brass text-xs flex items-center gap-2 text-iron-ink cursor-pointer"
                                 >
-                                  {t.nav.reserve}
+                                  <MapPin className="w-4 h-4 text-crimson shrink-0" />
+                                  <span>{t.contact.title} — Cherchell</span>
                                 </button>
-                              </div>
-                            )}
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))
+                    )}
+                    {chatError && <p className="text-xs text-crimson">{chatError}</p>}
+                  </div>
 
-                            {msg.artifacts.accommodations && msg.artifacts.accommodations.length > 0 && (
-                              <div className="grid grid-cols-2 gap-2">
-                                {msg.artifacts.accommodations.slice(0, 4).map((r) => (
-                                  <button
-                                    key={r.slug}
-                                    type="button"
-                                    onClick={() => {
-                                      setConciergeOpen(false);
-                                      navigate(`/rooms/${r.slug}`);
-                                    }}
-                                    className="text-start border border-hairline bg-surface-card hover:border-brass overflow-hidden cursor-pointer"
-                                  >
-                                    <img src={r.imageUrl} alt={r.name} className="w-full h-16 object-cover" />
-                                    <div className="p-2">
-                                      <p className="font-serif text-[11px] text-iron-ink line-clamp-1">
-                                        {r.name}
-                                      </p>
-                                      {settings.websiteIntegration.showPublicRates && r.basePrice > 0 && (
-                                        <p className="text-[10px] text-brass tabular-nums mt-0.5">
-                                          {formatMoney(r.basePrice, settings.currency)}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </button>
-                                ))}
-                              </div>
-                            )}
-
-                            {msg.artifacts.mapPreview && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setConciergeOpen(false);
-                                  navigate('/contact');
-                                }}
-                                className="w-full p-2.5 border border-hairline bg-surface-card hover:border-brass text-xs flex items-center gap-2 text-iron-ink cursor-pointer"
-                              >
-                                <MapPin className="w-4 h-4 text-crimson shrink-0" />
-                                <span>{t.contact.title} — Cherchell</span>
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                  {chatError && <p className="text-xs text-crimson">{chatError}</p>}
-                </div>
-
-                {/* Chat Composer */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void sendMessage(input, 'text');
-                  }}
-                  className="p-3 border-t border-hairline bg-stone-canvas flex items-center gap-2"
-                >
-                  <input
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={t.concierge.placeholder}
-                    className="flex-1 px-3 py-2 text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
-                  />
-                  {streaming ? (
-                    <button
-                      type="button"
-                      onClick={() => abortRef.current?.abort()}
-                      className="p-2.5 bg-crimson text-[#F7F4EE] rounded-[2px] cursor-pointer"
-                    >
-                      <Square className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      disabled={!input.trim()}
-                      aria-label={t.concierge.send}
-                      className="p-2.5 bg-cypress text-[#F7F4EE] hover:bg-cypress-deep rounded-[2px] disabled:opacity-40 cursor-pointer"
-                    >
-                      <Send className="w-4 h-4" />
-                    </button>
-                  )}
-                </form>
-              </>
-            )}
-
-            {/* TAB 2: VOICE CONCIERGE */}
-            {activeTab === 'voice' && (
-              <div className="flex-1 p-6 flex flex-col justify-between items-center text-center">
-                <div className="space-y-2">
-                  <h3 className="font-serif text-lg text-iron-ink">{t.concierge.voiceTitle}</h3>
-                  <p className="text-xs text-stone-muted max-w-xs">
-                    {voiceStatus === 'listening'
-                      ? t.concierge.voiceListening
-                      : voiceStatus === 'processing'
-                        ? t.concierge.voiceProcessing
-                        : voiceStatus === 'speaking'
-                          ? t.concierge.voiceSpeaking
-                          : t.concierge.subtitle}
-                  </p>
-                </div>
-
-                {/* Acoustic Ring Visualizer */}
-                <div className="my-6 relative flex items-center justify-center">
-                  <div
-                    style={{
-                      transform: `scale(${1 + audioLevel * 0.45})`,
-                      transition: 'transform 80ms linear',
+                  {/* Chat Composer with Ergonomic Mic & Mobile Safe-Area */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void sendMessage(input, 'text');
                     }}
-                    className={`w-28 h-28 rounded-full border-2 flex items-center justify-center ${
-                      voiceStatus === 'listening'
-                        ? 'border-crimson bg-crimson/10'
-                        : voiceStatus === 'speaking'
-                          ? 'border-brass bg-brass/15'
-                          : 'border-hairline bg-stone-canvas'
-                    }`}
+                    className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-3 border-t border-hairline bg-stone-canvas flex items-center gap-2 shrink-0"
                   >
                     <button
                       type="button"
-                      aria-label={voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
-                      onClick={() => {
-                        if (voiceStatus === 'listening' || voiceStatus === 'speaking') {
-                          stopVoiceHardware();
-                          setVoiceStatus('idle');
-                        } else {
-                          void startVoiceListening();
-                        }
-                      }}
-                      className="w-20 h-20 rounded-full bg-[#1C2B23] text-[#D4AF63] hover:bg-[#121C17] flex items-center justify-center shadow-lg cursor-pointer"
+                      onClick={() => setActiveTab('voice')}
+                      aria-label={t.concierge.voiceTitle}
+                      title={t.concierge.voiceTitle}
+                      className="w-11 h-11 shrink-0 inline-flex items-center justify-center border border-hairline bg-surface-card hover:border-brass text-brass rounded-[2px] transition-colors cursor-pointer"
                     >
-                      {voiceStatus === 'listening' ? (
-                        <MicOff className="w-7 h-7 text-[#F7F4EE]" />
-                      ) : voiceStatus === 'processing' ? (
-                        <Loader2 className="w-7 h-7 animate-spin" />
-                      ) : (
-                        <Mic className="w-7 h-7" />
-                      )}
+                      <Mic className="w-4 h-4" aria-hidden="true" />
                     </button>
-                  </div>
-                </div>
-
-                {/* Live Transcripts & Errors */}
-                <div className="w-full space-y-2 text-start max-h-40 overflow-y-auto">
-                  {liveUserTranscript && (
-                    <div className="p-2.5 bg-cypress text-[#F7F4EE] text-xs rounded-[2px]">
-                      {liveUserTranscript}
-                    </div>
-                  )}
-                  {liveBotTranscript && (
-                    <div className="p-2.5 bg-surface-card border border-hairline text-iron-ink text-xs rounded-[2px]">
-                      {liveBotTranscript}
-                    </div>
-                  )}
-                  {voiceError && (
-                    <div className="p-3 border border-crimson/40 bg-crimson/5 text-xs text-crimson space-y-2">
-                      <p>{voiceError}</p>
+                    <input
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder={t.concierge.placeholder}
+                      aria-label={t.concierge.placeholder}
+                      className="flex-1 min-w-0 h-11 px-3 text-[16px] sm:text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
+                    />
+                    {streaming ? (
                       <button
                         type="button"
-                        onClick={() => void startVoiceListening()}
-                        className="underline font-medium cursor-pointer"
+                        onClick={() => abortRef.current?.abort()}
+                        aria-label={t.concierge.voiceStop}
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-crimson text-[#F6F2EA] rounded-[2px] cursor-pointer"
                       >
-                        {t.concierge.voiceRetry}
+                        <Square className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={!input.trim()}
+                        aria-label={t.concierge.send}
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-cypress text-[#F6F2EA] hover:bg-cypress-deep rounded-[2px] disabled:opacity-40 cursor-pointer transition-colors"
+                      >
+                        <Send className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </form>
+                </>
+              )}
+
+              {/* TAB 2: VOICE CONCIERGE */}
+              {activeTab === 'voice' && (
+                <div className="flex-1 min-h-0 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 flex flex-col justify-between items-center text-center overflow-y-auto overscroll-contain">
+                  <div className="space-y-1.5">
+                    <h3 className="font-serif text-lg text-iron-ink">{t.concierge.voiceTitle}</h3>
+                    <p className="text-xs text-stone-muted max-w-xs leading-relaxed">
+                      {voiceStatus === 'listening'
+                        ? t.concierge.voiceListening
+                        : voiceStatus === 'processing'
+                          ? t.concierge.voiceProcessing
+                          : voiceStatus === 'speaking'
+                            ? t.concierge.voiceSpeaking
+                            : t.concierge.subtitle}
+                    </p>
+                  </div>
+
+                  {/* Acoustic Ring Visualizer & Ergonomic Microphone Control */}
+                  <div className="my-5 relative flex items-center justify-center">
+                    <div
+                      style={{
+                        transform: prefersReduced ? undefined : `scale(${1 + audioLevel * 0.42})`,
+                        transition: 'transform 90ms linear',
+                      }}
+                      className={`w-32 h-32 rounded-full border-2 flex items-center justify-center transition-colors ${
+                        voiceStatus === 'listening'
+                          ? 'border-crimson bg-crimson/10'
+                          : voiceStatus === 'speaking'
+                            ? 'border-brass bg-brass/15'
+                            : 'border-hairline-strong bg-stone-canvas'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        data-testid="concierge-mic-btn"
+                        aria-label={voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
+                        onClick={() => {
+                          if (voiceStatus === 'listening' || voiceStatus === 'speaking') {
+                            stopVoiceHardware();
+                            setVoiceStatus('idle');
+                          } else {
+                            void startVoiceListening();
+                          }
+                        }}
+                        className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors ${
+                          voiceStatus === 'listening'
+                            ? 'bg-crimson text-[#F6F2EA]'
+                            : 'bg-[#18271F] text-[#D9B66B] hover:bg-[#0F1914]'
+                        }`}
+                      >
+                        {voiceStatus === 'listening' ? (
+                          <MicOff className="w-7 h-7" aria-hidden="true" />
+                        ) : voiceStatus === 'processing' ? (
+                          <Loader2 className="w-7 h-7 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Mic className="w-7 h-7" aria-hidden="true" />
+                        )}
                       </button>
                     </div>
+                  </div>
+
+                  {/* Live Transcripts & Errors */}
+                  <div className="w-full space-y-2 text-start max-h-36 overflow-y-auto">
+                    {liveUserTranscript && (
+                      <div className="p-2.5 bg-cypress text-[#F6F2EA] text-xs rounded-[2px]">
+                        {liveUserTranscript}
+                      </div>
+                    )}
+                    {liveBotTranscript && (
+                      <div className="p-2.5 bg-surface-card border border-hairline text-iron-ink text-xs rounded-[2px]">
+                        {liveBotTranscript}
+                      </div>
+                    )}
+                    {voiceError && (
+                      <div className="p-3 border border-crimson/40 bg-crimson/5 text-xs text-crimson space-y-2">
+                        <p>{voiceError}</p>
+                        <button
+                          type="button"
+                          onClick={() => void startVoiceListening()}
+                          className="underline font-medium cursor-pointer"
+                        >
+                          {t.concierge.voiceRetry}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="w-full pt-4 border-t border-hairline flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVoiceMuted((m) => !m)}
+                      className="inline-flex items-center gap-1.5 min-h-[40px] px-2 text-xs text-stone-muted hover:text-iron-ink cursor-pointer"
+                    >
+                      {voiceMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                      <span>{voiceMuted ? uiStrings.muted : uiStrings.voiceOn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        voiceStatus === 'listening'
+                          ? (stopVoiceHardware(), setVoiceStatus('idle'))
+                          : void startVoiceListening()
+                      }
+                      className="cs-btn-primary py-2.5 px-4 text-xs min-h-[42px]"
+                    >
+                      {voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: RECEPTION HANDOVER */}
+              {activeTab === 'reception' && (
+                <div className="flex-1 min-h-0 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-5 overflow-y-auto overscroll-contain">
+                  <h3 className="font-serif text-base text-iron-ink mb-3">
+                    {t.concierge.handoverTitle}
+                  </h3>
+                  {hTicket ? (
+                    <div className="p-4 border border-brass bg-surface-card flex items-start gap-2.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4 text-brass shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-medium text-iron-ink">{t.contact.sentTitle}</p>
+                        <p className="text-stone-muted mt-1">Ticket: {hTicket}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleHandover} className="space-y-3">
+                      <input
+                        type="text"
+                        required
+                        value={hName}
+                        onChange={(e) => setHName(e.target.value)}
+                        placeholder={t.contact.name}
+                        aria-label={t.contact.name}
+                        className="w-full min-h-[44px] px-3 py-2 text-[16px] sm:text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
+                      />
+                      <input
+                        type="text"
+                        required
+                        value={hContact}
+                        onChange={(e) => setHContact(e.target.value)}
+                        placeholder={`${t.contact.email} / ${t.contact.phone}`}
+                        aria-label={`${t.contact.email} / ${t.contact.phone}`}
+                        className="w-full min-h-[44px] px-3 py-2 text-[16px] sm:text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
+                      />
+                      <textarea
+                        required
+                        minLength={5}
+                        rows={4}
+                        value={hMessage}
+                        onChange={(e) => setHMessage(e.target.value)}
+                        placeholder={t.contact.message}
+                        aria-label={t.contact.message}
+                        className="w-full px-3 py-2 text-[16px] sm:text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
+                      />
+                      <button type="submit" disabled={hSending} className="w-full cs-btn-primary py-3 text-xs min-h-[44px]">
+                        {t.concierge.handoverSend}
+                      </button>
+                    </form>
                   )}
                 </div>
-
-                <div className="w-full pt-4 border-t border-hairline flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVoiceMuted((m) => !m)}
-                    className="inline-flex items-center gap-1.5 text-xs text-stone-muted hover:text-iron-ink cursor-pointer"
-                  >
-                    {voiceMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                    <span>{voiceMuted ? 'Son coupé' : 'Voix activée'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      voiceStatus === 'listening'
-                        ? (stopVoiceHardware(), setVoiceStatus('idle'))
-                        : void startVoiceListening()
-                    }
-                    className="cs-btn-primary py-2 px-4 text-xs"
-                  >
-                    {voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* TAB 3: RECEPTION HANDOVER */}
-            {activeTab === 'reception' && (
-              <div className="flex-1 p-5 overflow-y-auto">
-                <h3 className="font-serif text-base text-iron-ink mb-3">
-                  {t.concierge.handoverTitle}
-                </h3>
-                {hTicket ? (
-                  <div className="p-4 border border-brass bg-surface-card flex items-start gap-2.5 text-xs">
-                    <CheckCircle2 className="w-4 h-4 text-brass shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-iron-ink">{t.contact.sentTitle}</p>
-                      <p className="text-stone-muted mt-1">Ticket: {hTicket}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleHandover} className="space-y-3">
-                    <input
-                      type="text"
-                      required
-                      value={hName}
-                      onChange={(e) => setHName(e.target.value)}
-                      placeholder={t.contact.name}
-                      className="w-full px-3 py-2 text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
-                    />
-                    <input
-                      type="text"
-                      required
-                      value={hContact}
-                      onChange={(e) => setHContact(e.target.value)}
-                      placeholder={`${t.contact.email} / ${t.contact.phone}`}
-                      className="w-full px-3 py-2 text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
-                    />
-                    <textarea
-                      required
-                      minLength={5}
-                      rows={4}
-                      value={hMessage}
-                      onChange={(e) => setHMessage(e.target.value)}
-                      placeholder={t.contact.message}
-                      className="w-full px-3 py-2 text-sm border border-hairline bg-surface-card text-iron-ink rounded-[2px]"
-                    />
-                    <button type="submit" disabled={hSending} className="w-full cs-btn-primary py-2.5 text-xs">
-                      {t.concierge.handoverSend}
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
-          </motion.aside>
+              )}
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

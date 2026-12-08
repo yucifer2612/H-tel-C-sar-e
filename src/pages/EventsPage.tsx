@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, CheckCircle2 } from 'lucide-react';
+import { HotelImage } from '../components/HotelImage';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { submitEventInquiry } from '../services/api';
@@ -57,24 +58,26 @@ export function EventsPage() {
   };
 
   return (
-    <div className="pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-16 lg:py-20 border-b border-[#D4AF63]/20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-4">
+    <div className="pt-[64px] lg:pt-[76px]">
+      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D4AF63]/20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <h1 className="type-display text-[#F7F4EE]">{t.events.title}</h1>
-          <p className="text-[#D4CEC2] max-w-[60ch] text-base sm:text-lg">{t.events.subtitle}</p>
+          <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.events.subtitle}</p>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-stone-canvas">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+      <section className="py-12 sm:py-16 lg:py-24 bg-stone-canvas">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12 sm:space-y-16">
           {/* Configurable Event Spaces */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
             {eventSpaces.map((space) => (
               <article key={space.id} className="border border-hairline bg-alabaster flex flex-col">
                 <div className="overflow-hidden aspect-[16/9] border-b border-hairline">
-                  <img
+                  <HotelImage
                     src={space.imageUrl}
                     alt={pick(space.name)}
+                    crop="landscape"
+                    sizes="(max-width: 1024px) 100vw, 680px"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -105,7 +108,7 @@ export function EventsPage() {
           </div>
 
           {/* Dedicated Event Proposal Form */}
-          <div className="p-8 sm:p-10 border border-hairline bg-alabaster max-w-4xl">
+          <div className="p-5 sm:p-8 lg:p-10 border border-hairline bg-alabaster max-w-4xl">
             <h2 className="type-h2 text-iron-ink">{t.events.formTitle}</h2>
             <p className="mt-2 text-sm text-stone-muted">{t.events.formSubtitle}</p>
 
@@ -131,7 +134,7 @@ export function EventsPage() {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>
@@ -142,7 +145,7 @@ export function EventsPage() {
                       type="text"
                       value={organization}
                       onChange={(e) => setOrganization(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                 </div>
@@ -157,7 +160,7 @@ export function EventsPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>
@@ -168,7 +171,7 @@ export function EventsPage() {
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                 </div>
@@ -181,7 +184,7 @@ export function EventsPage() {
                     <select
                       value={eventType}
                       onChange={(e) => setEventType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     >
                       {t.events.eventTypes.map((et) => (
                         <option key={et} value={et}>
@@ -198,7 +201,7 @@ export function EventsPage() {
                       type="date"
                       value={eventDate}
                       onChange={(e) => setEventDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>
@@ -224,7 +227,7 @@ export function EventsPage() {
                     <select
                       value={setupStyle}
                       onChange={(e) => setSetupStyle(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     >
                       {t.events.setups.map((st) => (
                         <option key={st} value={st}>

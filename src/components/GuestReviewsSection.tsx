@@ -38,8 +38,8 @@ export function GuestReviewsSection() {
   };
 
   return (
-    <section className="py-20 lg:py-24 bg-alabaster border-t border-hairline">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+    <section className="py-16 sm:py-20 lg:py-24 bg-alabaster border-t border-hairline">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-hairline">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="type-h2 text-iron-ink">{t.reviews.title}</h2>
@@ -77,7 +77,7 @@ export function GuestReviewsSection() {
                       minLength={2}
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>

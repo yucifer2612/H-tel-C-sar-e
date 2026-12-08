@@ -18,6 +18,10 @@ interface SiteControlContextValue {
   setConciergeOpen: (open: boolean) => void;
   conciergeInitialTab: 'chat' | 'voice' | 'reception';
   openConcierge: (tab?: 'chat' | 'voice' | 'reception') => void;
+  mobileMenuOpen: boolean;
+  setMobileMenuOpen: (open: boolean) => void;
+  mobileBarVisible: boolean;
+  setMobileBarVisible: (visible: boolean) => void;
 }
 
 const SiteControlContext = createContext<SiteControlContextValue | null>(null);
@@ -36,6 +40,8 @@ export function SiteControlProvider({ children }: { children: React.ReactNode })
 
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [conciergeInitialTab, setConciergeInitialTab] = useState<'chat' | 'voice' | 'reception'>('chat');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileBarVisible, setMobileBarVisible] = useState(false);
 
   const patchBookingDraft = useCallback(
     (patch: Partial<Omit<SharedBookingDraft, 'revision'>>) => {
@@ -49,6 +55,7 @@ export function SiteControlProvider({ children }: { children: React.ReactNode })
   );
 
   const openConcierge = useCallback((tab: 'chat' | 'voice' | 'reception' = 'chat') => {
+    setMobileMenuOpen(false);
     setConciergeInitialTab(tab);
     setConciergeOpen(true);
   }, []);
@@ -61,8 +68,20 @@ export function SiteControlProvider({ children }: { children: React.ReactNode })
       setConciergeOpen,
       conciergeInitialTab,
       openConcierge,
+      mobileMenuOpen,
+      setMobileMenuOpen,
+      mobileBarVisible,
+      setMobileBarVisible,
     }),
-    [bookingDraft, patchBookingDraft, conciergeOpen, conciergeInitialTab, openConcierge]
+    [
+      bookingDraft,
+      patchBookingDraft,
+      conciergeOpen,
+      conciergeInitialTab,
+      openConcierge,
+      mobileMenuOpen,
+      mobileBarVisible,
+    ]
   );
 
   return <SiteControlContext.Provider value={value}>{children}</SiteControlContext.Provider>;

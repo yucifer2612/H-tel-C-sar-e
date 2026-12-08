@@ -5,6 +5,11 @@ import { CherchellMap } from '../components/CherchellMap';
 import { CherchellWeatherBadge } from '../components/CherchellWeatherBadge';
 import { DateRangeCalendar } from '../components/DateRangeCalendar';
 import { GuestReviewsSection } from '../components/GuestReviewsSection';
+import {
+  HotelImage,
+  getHotelImageFocalClass,
+  getHotelImageWebpSources,
+} from '../components/HotelImage';
 import { Lightbox } from '../components/Lightbox';
 import { Reveal } from '../components/Reveal';
 import { useLocale } from '../context/LocaleContext';
@@ -92,12 +97,23 @@ export function HomePage() {
 
   const heroMainImg = heroView === 'night' ? '/images/facade-night.jpg' : '/images/balcony-lighthouse-view.jpg';
   const heroInsetImg = heroView === 'night' ? '/images/balcony-lighthouse-view.jpg' : '/images/facade-night.jpg';
+  const heroMainMeta = getHotelImageWebpSources(heroMainImg);
+  const heroMainFocal = getHotelImageFocalClass(heroMainImg, 'hero');
 
   const heroSwitchLabels = {
-    fr: { night: 'Façade historique · Nuit', day: 'Balcons · Phare & Mer' },
-    en: { night: 'Historic Facade · Night', day: 'Balconies · Lighthouse & Sea' },
-    ar: { night: 'الواجهة التاريخية · ليلاً', day: 'الشرفات · المنارة والبحر' },
+    fr: { night: 'Façade historique · Nuit', day: 'Balcons · Phare & Mer', view: 'Voir' },
+    en: { night: 'Historic Facade · Night', day: 'Balconies · Lighthouse & Sea', view: 'View' },
+    ar: { night: 'الواجهة التاريخية · ليلاً', day: 'الشرفات · المنارة والبحر', view: 'عرض' },
   }[locale];
+
+  const diningEyebrow =
+    locale === 'ar'
+      ? 'شرشال · فن المائدة'
+      : locale === 'en'
+        ? 'Cherchell · Culinary Heritage'
+        : 'Cherchell · Art de la Table';
+
+  const promoCodeLabel = locale === 'ar' ? 'الرمز' : 'Code';
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,62 +123,108 @@ export function HomePage() {
   };
 
   return (
-    <div className="pb-16 lg:pb-0">
+    <div>
       {/* ===================================================================
           1. CINEMATIC PALACE HERO — DAY & NIGHT CHERCHELL DIALOGUE
          =================================================================== */}
-      <section className="relative min-h-[92vh] flex flex-col justify-between bg-[#0F1914] text-[#F6F2EA]">
+      <section
+        data-testid="hero-section"
+        className="relative min-h-[78svh] sm:min-h-[84svh] lg:min-h-[92vh] flex flex-col justify-between bg-[#0F1914] text-[#F6F2EA]"
+      >
         <div className="absolute inset-0 overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.img
+            <motion.picture
               key={heroMainImg}
-              src={heroMainImg}
-              alt={t.brand.name}
-              initial={prefersReduced ? false : { opacity: 0.4, scale: 1.04 }}
+              initial={prefersReduced ? false : { opacity: 0.45, scale: 1.03 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0.3 }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full h-full object-cover object-center"
-            />
+              exit={{ opacity: 0.35 }}
+              transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+              className="block w-full h-full"
+            >
+              {heroMainMeta && (
+                <source
+                  type="image/webp"
+                  srcSet={`${heroMainMeta.webp720} 720w, ${heroMainMeta.webpFull} ${heroMainMeta.width}w`}
+                  sizes="100vw"
+                />
+              )}
+              <img
+                src={heroMainImg}
+                alt={t.brand.name}
+                width={heroMainMeta?.width || 1024}
+                height={heroMainMeta?.height || 682}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                className={`w-full h-full object-cover ${heroMainFocal}`}
+              />
+            </motion.picture>
           </AnimatePresence>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0C1410]/92 via-[#121F18]/66 to-[#0F1914]/28" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1914] via-transparent to-[#0F1914]/50" />
+
+          {/* Mobile Vertical Scrim: lets illuminated architecture breathe above while anchoring crisp ivory contrast below */}
+          <div
+            aria-hidden="true"
+            className="lg:hidden absolute inset-0 bg-gradient-to-b from-[#0A120E]/72 via-[#0F1914]/30 to-[#0F1914]/96"
+          />
+          <div
+            aria-hidden="true"
+            className="lg:hidden absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0F1914] via-[#0F1914]/76 to-transparent"
+          />
+
+          {/* Desktop Editorial Directional Scrim (mirrors cleanly in Arabic RTL) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#0C1410]/92 via-[#121F18]/64 to-[#0F1914]/26"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-0 bg-gradient-to-t from-[#0F1914] via-transparent to-[#0F1914]/48"
+          />
         </div>
 
-        <div className="h-[88px] shrink-0" />
+        <div className="h-[64px] lg:h-[88px] shrink-0" />
 
         {/* Main Editorial Composition */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-16 grid grid-cols-1 xl:grid-cols-12 gap-12 items-end">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12 pt-14 pb-6 sm:py-12 lg:py-16 grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-12 items-end">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="xl:col-span-7 space-y-6"
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            className="xl:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6"
           >
-            <div className="inline-flex items-center gap-3 text-xs sm:text-sm text-[#D9B66B] font-medium">
-              <span className="w-10 h-[1px] bg-[#D9B66B]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs lg:text-sm text-[#D9B66B] font-medium">
+              <span className="w-7 sm:w-10 h-[1px] bg-[#D9B66B] shrink-0" aria-hidden="true" />
               <span>{t.hero.placeNote}</span>
             </div>
 
-            <h1 className="type-display text-[#F6F2EA] max-w-[14ch] drop-shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
+            <h1 className="type-display text-[#F6F2EA] max-w-[14ch] drop-shadow-[0_4px_22px_rgba(0,0,0,0.42)]">
               {heroHeadline}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#EAE4D8] max-w-[54ch] leading-relaxed">
+            <p className="text-[0.95rem] sm:text-base lg:text-lg text-[#EAE4D8]/95 max-w-[42ch] sm:max-w-[54ch] leading-[1.6] sm:leading-relaxed">
               {heroSubheadline}
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <AppLink to="/booking" className="cs-btn-brass">
+            {/* Balanced Mobile & Editorial Desktop CTAs */}
+            <div className="pt-1.5 sm:pt-2 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-4">
+              <AppLink
+                to="/booking"
+                data-testid="hero-book-cta"
+                className="cs-btn-brass min-h-[44px] py-2.5 px-3.5 sm:py-[0.85rem] sm:px-[1.8rem] text-[13px] sm:text-sm text-center"
+              >
                 {t.hero.ctaBook}
               </AppLink>
-              <AppLink to="/heritage" className="cs-btn-outline-light">
+              <AppLink
+                to="/heritage"
+                data-testid="hero-story-cta"
+                className="cs-btn-outline-light min-h-[44px] py-2.5 px-3.5 sm:py-[0.82rem] sm:px-[1.7rem] text-[13px] sm:text-sm text-center"
+              >
                 {t.hero.ctaStory}
               </AppLink>
             </div>
 
             {/* Subtle Perspective Switcher */}
-            <div className="pt-4 flex flex-wrap items-center gap-2">
+            <div className="pt-1 sm:pt-3 flex flex-wrap items-center gap-2">
               {(
                 [
                   ['night', heroSwitchLabels.night],
@@ -173,10 +235,11 @@ export function HomePage() {
                   key={mode}
                   type="button"
                   onClick={() => setHeroView(mode)}
-                  className={`px-3.5 py-1.5 text-xs border backdrop-blur-sm rounded-[2px] transition-colors cursor-pointer ${
+                  aria-pressed={heroView === mode}
+                  className={`min-h-[36px] px-3 py-1.5 text-[11.5px] sm:text-xs border backdrop-blur-sm rounded-[2px] transition-colors cursor-pointer ${
                     heroView === mode
-                      ? 'bg-[#D9B66B]/20 border-[#D9B66B] text-[#F6F2EA]'
-                      : 'bg-[#0F1914]/45 border-[#F6F2EA]/20 text-[#C9C1B3] hover:border-[#D9B66B]/60'
+                      ? 'bg-[#D9B66B]/22 border-[#D9B66B] text-[#F6F2EA] font-medium'
+                      : 'bg-[#0F1914]/52 border-[#F6F2EA]/22 text-[#C9C1B3] hover:border-[#D9B66B]/60 hover:text-[#F6F2EA]'
                   }`}
                 >
                   {label}
@@ -187,9 +250,9 @@ export function HomePage() {
 
           {/* Desktop Arched Portal Vignette */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.85, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
             className="hidden xl:flex xl:col-span-5 justify-end"
           >
             <button
@@ -198,9 +261,11 @@ export function HomePage() {
               className="group text-start w-[310px] 2xl:w-[345px] p-3 bg-[#18271F]/88 border border-[#D9B66B]/38 backdrop-blur-md cs-shadow-elevated cursor-pointer transition-transform duration-300 hover:-translate-y-1"
             >
               <div className="cs-arch-frame overflow-hidden aspect-[4/5] border border-[#D9B66B]/30">
-                <img
+                <HotelImage
                   src={heroInsetImg}
                   alt={t.hero.vignetteCaption}
+                  crop="portrait"
+                  sizes="345px"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
               </div>
@@ -208,14 +273,14 @@ export function HomePage() {
                 <span className="text-xs text-[#D4CEC2] leading-snug">
                   {heroView === 'night' ? heroSwitchLabels.day : heroSwitchLabels.night}
                 </span>
-                <span className="text-[11px] text-[#D9B66B] shrink-0">Voir</span>
+                <span className="text-[11px] text-[#D9B66B] shrink-0">{heroSwitchLabels.view}</span>
               </div>
             </button>
           </motion.div>
         </div>
 
         {/* Floating Travertine & Brass Concierge Booking Ledger */}
-        <div className="relative z-30 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 pb-10 lg:pb-14 lg:-mb-12">
+        <div className="relative z-30 max-w-5xl w-full mx-auto px-4 sm:px-8 lg:px-10 pt-2 pb-16 sm:pb-12 lg:pb-14 lg:-mb-12">
           <div
             ref={calRef}
             className="relative bg-surface-card text-iron-ink border border-hairline-strong cs-shadow-elevated"
@@ -228,33 +293,33 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => setCalOpen((v) => !v)}
-                className="md:col-span-5 px-5 py-4 text-start hover:bg-alabaster transition-colors flex items-center justify-between gap-4 cursor-pointer"
+                className="md:col-span-5 px-4 sm:px-5 py-3.5 sm:py-4 text-start hover:bg-alabaster transition-colors flex items-center justify-between gap-3 cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
-                  <Calendar className="w-5 h-5 text-brass shrink-0" />
-                  <div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-brass shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
                     <span className="block text-[11px] text-stone-muted">
                       {t.hero.checkIn} — {t.hero.checkOut}
                     </span>
-                    <span className="block font-serif text-base text-iron-ink mt-0.5 tabular-nums">
+                    <span className="block font-serif text-[0.9rem] sm:text-base text-iron-ink mt-0.5 tabular-nums truncate">
                       {formatDate(checkIn)} — {checkOut ? formatDate(checkOut) : '…'}
                     </span>
                   </div>
                 </div>
                 {nights > 0 && (
-                  <span className="px-2.5 py-1 text-xs font-medium bg-stone-canvas border border-hairline text-brass tabular-nums shrink-0">
+                  <span className="px-2 py-1 text-[11px] sm:text-xs font-medium bg-stone-canvas border border-hairline text-brass tabular-nums shrink-0">
                     {t.booking.nights(nights)}
                   </span>
                 )}
               </button>
 
               {/* Guest Stepper */}
-              <div className="md:col-span-4 px-5 py-4 flex items-center justify-between gap-3">
+              <div className="md:col-span-4 px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Users className="w-5 h-5 text-brass shrink-0" />
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5 text-brass shrink-0" aria-hidden="true" />
                   <div>
                     <span className="block text-[11px] text-stone-muted">{t.hero.guests}</span>
-                    <span className="block font-serif text-base text-iron-ink mt-0.5 tabular-nums">
+                    <span className="block font-serif text-[0.92rem] sm:text-base text-iron-ink mt-0.5 tabular-nums">
                       {formatNumber(adults)} {adults === 1 ? t.hero.adultSingular : t.hero.adultPlural}
                     </span>
                   </div>
@@ -264,24 +329,24 @@ export function HomePage() {
                     type="button"
                     aria-label="Moins d'adultes"
                     onClick={() => setAdults((n) => Math.max(1, n - 1))}
-                    className="w-8 h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer"
+                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
                   >
-                    <Minus className="w-3.5 h-3.5" />
+                    <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     aria-label="Plus d'adultes"
                     onClick={() => setAdults((n) => Math.min(3, n + 1))}
-                    className="w-8 h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer"
+                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
               {/* Submit Action */}
               <div className="md:col-span-3 p-3 flex items-center">
-                <button type="submit" className="w-full h-full cs-btn-primary py-3.5">
+                <button type="submit" className="w-full h-full min-h-[44px] cs-btn-primary py-3">
                   <span>{t.hero.checkAvailability}</span>
                 </button>
               </div>
@@ -295,7 +360,7 @@ export function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: 0.18 }}
-                  className="absolute start-0 top-full mt-2 z-50 w-full lg:w-[680px]"
+                  className="absolute start-0 top-full mt-2 z-50 w-full md:w-[680px]"
                 >
                   <DateRangeCalendar
                     checkIn={checkIn}
@@ -316,36 +381,38 @@ export function HomePage() {
       {/* ===================================================================
           2. HISTORICAL STORYTELLING — ARCHITECTURAL DIPTYCH & CHRONOLOGY
          =================================================================== */}
-      <section className="pt-24 lg:pt-32 pb-20 lg:pb-28 bg-stone-canvas cs-mineral-surface">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
-            <Reveal className="lg:col-span-6 space-y-7">
-              <div className="space-y-4">
+      <section className="pt-14 sm:pt-20 lg:pt-32 pb-16 sm:pb-20 lg:pb-28 bg-stone-canvas cs-mineral-surface">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-14 lg:gap-16 items-start">
+            <Reveal className="lg:col-span-6 space-y-5 sm:space-y-7">
+              <div className="space-y-3 sm:space-y-4">
                 <p className="text-xs font-medium text-brass">{t.brand.motto}</p>
                 <h2 className="type-h2 text-iron-ink">{heritageTitle}</h2>
               </div>
 
-              <p className="cs-dropcap text-base sm:text-lg text-iron-ink leading-relaxed max-w-[56ch]">
+              <p className="cs-dropcap text-[0.95rem] sm:text-lg text-iron-ink leading-[1.68] sm:leading-relaxed max-w-[56ch]">
                 {heritageLead}
               </p>
 
-              <p className="text-stone-muted leading-relaxed max-w-[56ch]">{heritageBody}</p>
+              <p className="text-sm sm:text-base text-stone-muted leading-[1.7] max-w-[56ch]">
+                {heritageBody}
+              </p>
 
               {/* Classical Sequence Timeline */}
-              <div className="pt-5 space-y-4">
+              <div className="pt-3 sm:pt-5 space-y-3.5 sm:space-y-4">
                 <div className="cs-ornament-rule">
                   <span className="text-xs font-serif italic text-brass px-2">
                     {t.heritage.timelineTitle}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-2.5">
                   {t.heritage.chapters.map((ch, idx) => (
                     <button
                       key={ch.period}
                       type="button"
                       onClick={() => setActiveChapter(idx)}
-                      className={`relative overflow-hidden p-3.5 text-start border transition-colors rounded-[2px] cursor-pointer ${
+                      className={`relative overflow-hidden p-3 sm:p-3.5 text-start border transition-colors rounded-[2px] cursor-pointer ${
                         activeChapter === idx
                           ? 'border-[#18271F] bg-[#18271F] text-[#F6F2EA] cs-shadow-soft'
                           : 'border-hairline bg-surface-card text-iron-ink hover:border-brass'
@@ -353,7 +420,7 @@ export function HomePage() {
                     >
                       <span
                         aria-hidden="true"
-                        className={`font-serif text-3xl absolute end-2.5 top-1 opacity-15 select-none ${
+                        className={`font-serif text-2xl sm:text-3xl absolute end-2.5 top-1 opacity-15 select-none ${
                           activeChapter === idx ? 'text-[#D9B66B]' : 'text-brass'
                         }`}
                       >
@@ -366,16 +433,16 @@ export function HomePage() {
                       >
                         {ch.period}
                       </span>
-                      <span className="mt-1 block font-serif text-sm leading-snug pe-4">
+                      <span className="mt-1 block font-serif text-[0.86rem] sm:text-sm leading-snug pe-5">
                         {ch.title}
                       </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="p-6 border border-hairline bg-surface-card cs-shadow-soft">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <h3 className="font-serif text-lg text-iron-ink">
+                <div className="p-5 sm:p-6 border border-hairline bg-surface-card cs-shadow-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 className="font-serif text-base sm:text-lg text-iron-ink">
                       {t.heritage.chapters[activeChapter].title}
                     </h3>
                     <span className="text-xs text-brass font-medium">
@@ -396,27 +463,29 @@ export function HomePage() {
             </Reveal>
 
             {/* Overlapping Architectural Photo Diptych */}
-            <Reveal delay={0.12} className="lg:col-span-6 space-y-8">
-              <div className="relative pb-10 sm:pb-16">
-                <div className="cs-editorial-frame p-2.5">
-                  <img
+            <Reveal delay={0.12} className="lg:col-span-6 space-y-6 sm:space-y-8">
+              <div className="relative pb-2 sm:pb-16">
+                <div className="cs-editorial-frame p-2 sm:p-2.5">
+                  <HotelImage
                     src="/images/balcony-crimson-awning.jpg"
                     alt={t.heritage.title}
-                    loading="lazy"
+                    crop="landscape"
+                    sizes="(max-width: 1024px) 100vw, 680px"
                     className="w-full aspect-[4/3] object-cover"
                   />
                 </div>
                 <div className="hidden sm:block absolute bottom-0 end-6 w-56 lg:w-64 p-2 bg-surface-card border border-hairline-strong cs-shadow-elevated">
-                  <img
+                  <HotelImage
                     src="/images/balcony-lighthouse-view.jpg"
                     alt={t.hero.vignetteCaption}
-                    loading="lazy"
+                    crop="landscape"
+                    sizes="260px"
                     className="w-full aspect-[4/3] object-cover"
                   />
                 </div>
               </div>
 
-              <blockquote className="ps-6 border-s-2 border-crimson font-serif italic text-lg sm:text-xl text-iron-ink leading-relaxed max-w-[46ch]">
+              <blockquote className="ps-4 sm:ps-6 border-s-2 border-crimson font-serif italic text-base sm:text-xl text-iron-ink leading-relaxed max-w-[46ch]">
                 {t.heritage.quote}
               </blockquote>
             </Reveal>
@@ -427,19 +496,21 @@ export function HomePage() {
       {/* ===================================================================
           3. ROOMS & ACCOMMODATION — ASYMMETRIC MAGAZINE SHOWCASE
          =================================================================== */}
-      <section className="py-20 lg:py-28 bg-alabaster border-y border-hairline">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-hairline">
-            <div className="max-w-2xl space-y-3">
+      <section className="py-16 sm:py-20 lg:py-28 bg-alabaster border-y border-hairline">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 pb-6 sm:pb-8 border-b border-hairline">
+            <div className="max-w-2xl space-y-2.5 sm:space-y-3">
               <h2 className="type-h2 text-iron-ink">{t.rooms.title}</h2>
-              <p className="text-stone-muted max-w-[58ch]">{t.rooms.subtitle}</p>
+              <p className="text-sm sm:text-base text-stone-muted max-w-[58ch] leading-relaxed">
+                {t.rooms.subtitle}
+              </p>
             </div>
             <AppLink to="/rooms" className="cs-btn-primary self-start lg:self-auto shrink-0">
               {t.rooms.viewAll}
             </AppLink>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2">
             {(
               [
                 ['all', t.rooms.filterAll],
@@ -453,7 +524,7 @@ export function HomePage() {
                 key={key}
                 type="button"
                 onClick={() => setRoomFilter(key)}
-                className={`px-4 py-2 text-xs font-medium border rounded-[2px] transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-3.5 sm:px-4 py-2 text-xs font-medium border rounded-[2px] transition-colors cursor-pointer ${
                   roomFilter === key
                     ? 'bg-cypress text-[#F6F2EA] border-cypress'
                     : 'bg-surface-card text-iron-ink border-hairline hover:border-brass'
@@ -464,7 +535,7 @@ export function HomePage() {
             ))}
           </div>
 
-          <div className="mt-14 space-y-20">
+          <div className="mt-10 sm:mt-14 space-y-14 sm:space-y-20">
             {filteredRooms.map((room, index) => {
               const bestPromo = getBestPromoForRoom(room.slug, room.basePrice);
               const reverse = index % 2 === 1;
@@ -473,20 +544,21 @@ export function HomePage() {
 
               return (
                 <Reveal key={room.slug}>
-                  <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center pb-16 border-b border-hairline last:border-b-0 last:pb-0">
-                    <div className={`lg:col-span-7 space-y-3 ${reverse ? 'lg:order-2' : ''}`}>
+                  <article className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-14 items-center pb-12 sm:pb-16 border-b border-hairline last:border-b-0 last:pb-0">
+                    <div className={`lg:col-span-7 space-y-2.5 sm:space-y-3 ${reverse ? 'lg:order-2' : ''}`}>
                       <AppLink
                         to={`/rooms/${room.slug}`}
-                        className="group relative block overflow-hidden cs-editorial-frame p-2 aspect-[16/10]"
+                        className="group relative block overflow-hidden cs-editorial-frame p-1.5 sm:p-2 aspect-[3/2] sm:aspect-[16/10]"
                       >
-                        <img
+                        <HotelImage
                           src={activePhoto}
                           alt={pick(room.name)}
-                          loading="lazy"
+                          crop="landscape"
+                          sizes="(max-width: 1024px) 100vw, 760px"
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                         {bestPromo && showRates && (
-                          <span className="absolute top-5 start-5 px-3 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium tabular-nums shadow-md">
+                          <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium tabular-nums shadow-md">
                             {bestPromo.badgeText}
                           </span>
                         )}
@@ -494,7 +566,7 @@ export function HomePage() {
 
                       {/* Multi-angle Authentic Thumbnail Selector */}
                       {thumbs.length > 1 && (
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2 sm:gap-2.5">
                           {thumbs.map((url, tIdx) => (
                             <button
                               key={url}
@@ -503,20 +575,26 @@ export function HomePage() {
                               onClick={() =>
                                 setRoomPhotoChoice((prev) => ({ ...prev, [room.slug]: url }))
                               }
-                              className={`w-20 h-14 overflow-hidden border transition-all cursor-pointer ${
+                              className={`w-16 h-12 sm:w-20 sm:h-14 overflow-hidden border transition-opacity cursor-pointer ${
                                 activePhoto === url
-                                  ? 'border-brass ring-1 ring-brass'
+                                  ? 'border-brass ring-1 ring-brass opacity-100'
                                   : 'border-hairline opacity-70 hover:opacity-100'
                               }`}
                             >
-                              <img src={url} alt="" className="w-full h-full object-cover" />
+                              <HotelImage
+                                src={url}
+                                alt=""
+                                crop="landscape"
+                                sizes="96px"
+                                className="w-full h-full object-cover"
+                              />
                             </button>
                           ))}
                         </div>
                       )}
                     </div>
 
-                    <div className={`lg:col-span-5 space-y-5 ${reverse ? 'lg:order-1' : ''}`}>
+                    <div className={`lg:col-span-5 space-y-4 sm:space-y-5 ${reverse ? 'lg:order-1' : ''}`}>
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="text-brass font-medium">{pick(room.viewType)}</span>
                         <span className="text-stone-muted tabular-nums">
@@ -534,15 +612,15 @@ export function HomePage() {
                         {pick(room.summary)}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-stone-muted pt-1">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-stone-muted pt-0.5">
                         <span className="inline-flex items-center gap-1.5">
-                          <Users className="w-3.5 h-3.5 text-brass" />
+                          <Users className="w-3.5 h-3.5 text-brass" aria-hidden="true" />
                           {t.rooms.upToGuests} {formatNumber(room.maxGuests)} {t.rooms.guestsWord}
                         </span>
                         <span>{pick(room.beds)}</span>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {room.amenities.slice(0, 4).map((am, i) => (
                           <span
                             key={i}
@@ -553,7 +631,7 @@ export function HomePage() {
                         ))}
                       </div>
 
-                      <div className="pt-5 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
+                      <div className="pt-4 sm:pt-5 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
                         <div>
                           {showRates && room.basePrice > 0 ? (
                             <>
@@ -585,13 +663,13 @@ export function HomePage() {
                         <div className="flex items-center gap-4">
                           <AppLink
                             to={`/booking?room=${encodeURIComponent(room.slug)}`}
-                            className="cs-btn-primary py-2.5 px-5"
+                            className="cs-btn-primary py-2.5 px-5 text-xs sm:text-sm min-h-[42px]"
                           >
                             {t.rooms.book}
                           </AppLink>
                           <AppLink
                             to={`/rooms/${room.slug}`}
-                            className="text-sm font-medium text-stone-muted hover:text-iron-ink underline underline-offset-4 decoration-brass/60"
+                            className="text-sm font-medium text-stone-muted hover:text-iron-ink underline underline-offset-4 decoration-brass/60 py-2"
                           >
                             {t.rooms.inspect}
                           </AppLink>
@@ -609,33 +687,36 @@ export function HomePage() {
       {/* ===================================================================
           4. RESTAURANT & SALON DE THÉ — DEEP CYPRESS DRAMATIC INTERLUDE
          =================================================================== */}
-      <section className="py-20 lg:py-28 bg-[#18271F] text-[#F6F2EA] relative overflow-hidden">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <section className="py-16 sm:py-20 lg:py-28 bg-[#18271F] text-[#F6F2EA] relative overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center">
             <Reveal className="lg:col-span-6">
-              <div className="p-2.5 border border-[#D9B66B]/30 bg-[#0F1914]/60 cs-shadow-elevated">
-                <img
+              <div className="p-2 sm:p-2.5 border border-[#D9B66B]/30 bg-[#0F1914]/60 cs-shadow-elevated">
+                <HotelImage
                   src={restaurantVenue?.imageUrl || '/images/restaurant-hall.jpg'}
                   alt={pick(restaurantVenue?.name) || t.dining.restaurantHeading}
-                  loading="lazy"
-                  className="w-full aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5] object-cover"
+                  crop="portrait"
+                  sizes="(max-width: 1024px) 100vw, 660px"
+                  className="w-full aspect-[4/4] sm:aspect-[4/3] lg:aspect-[4/5] object-cover"
                 />
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-6 space-y-8">
-              <div className="space-y-4">
+            <Reveal delay={0.1} className="lg:col-span-6 space-y-6 sm:space-y-8">
+              <div className="space-y-3 sm:space-y-4">
                 <span className="inline-flex items-center gap-2 text-xs text-[#D9B66B] font-medium">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Cherchell · Art de la Table</span>
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{diningEyebrow}</span>
                 </span>
                 <h2 className="type-h2 text-[#F6F2EA]">{t.dining.title}</h2>
-                <p className="text-[#D4CEC2] leading-relaxed max-w-[54ch]">{t.dining.subtitle}</p>
+                <p className="text-sm sm:text-base text-[#D4CEC2] leading-relaxed max-w-[54ch]">
+                  {t.dining.subtitle}
+                </p>
               </div>
 
               {restaurantVenue && (
-                <div className="pt-6 border-t border-[#F6F2EA]/14 space-y-3">
-                  <h3 className="font-serif text-xl text-[#D9B66B]">{pick(restaurantVenue.name)}</h3>
+                <div className="pt-5 sm:pt-6 border-t border-[#F6F2EA]/14 space-y-2.5 sm:space-y-3">
+                  <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(restaurantVenue.name)}</h3>
                   <p className="text-sm text-[#E5E0D5] leading-relaxed">
                     {pick(restaurantVenue.description)}
                   </p>
@@ -644,8 +725,8 @@ export function HomePage() {
               )}
 
               {cafeVenue && (
-                <div className="pt-6 border-t border-[#F6F2EA]/14 space-y-3">
-                  <h3 className="font-serif text-xl text-[#D9B66B]">{pick(cafeVenue.name)}</h3>
+                <div className="pt-5 sm:pt-6 border-t border-[#F6F2EA]/14 space-y-2.5 sm:space-y-3">
+                  <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(cafeVenue.name)}</h3>
                   <p className="text-sm text-[#E5E0D5] leading-relaxed">
                     {pick(cafeVenue.description)}
                   </p>
@@ -653,7 +734,7 @@ export function HomePage() {
                 </div>
               )}
 
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <AppLink to="/dining" className="cs-btn-brass">
                   {t.dining.discoverMore}
                 </AppLink>
@@ -666,37 +747,37 @@ export function HomePage() {
       {/* ===================================================================
           5. EVENTS & CONFERENCES
          =================================================================== */}
-      <section className="py-20 lg:py-24 bg-stone-canvas border-b border-hairline">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+      <section className="py-16 sm:py-20 lg:py-24 bg-stone-canvas border-b border-hairline">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-start">
             <Reveal className="lg:col-span-5 space-y-4">
               <h2 className="type-h2 text-iron-ink">{t.events.title}</h2>
-              <p className="text-stone-muted leading-relaxed">{t.events.subtitle}</p>
-              <p className="text-xs text-stone-muted pt-3 border-t border-hairline">
+              <p className="text-sm sm:text-base text-stone-muted leading-relaxed">{t.events.subtitle}</p>
+              <p className="text-xs text-stone-muted pt-3 border-t border-hairline leading-relaxed">
                 {t.events.capacityNotice}
               </p>
-              <div className="pt-3">
+              <div className="pt-2 sm:pt-3">
                 <AppLink to="/events" className="cs-btn-primary">
                   {t.events.discoverMore}
                 </AppLink>
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <Reveal delay={0.1} className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
               {eventSpaces.map((space) => (
                 <div
                   key={space.id}
-                  className="p-6 border border-hairline bg-surface-card cs-shadow-soft flex flex-col justify-between gap-4"
+                  className="p-5 sm:p-6 border border-hairline bg-surface-card cs-shadow-soft flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
-                    <h3 className="font-serif text-xl text-iron-ink">{pick(space.name)}</h3>
+                    <h3 className="font-serif text-lg sm:text-xl text-iron-ink">{pick(space.name)}</h3>
                     <p className="text-sm text-stone-muted leading-relaxed">
                       {pick(space.description)}
                     </p>
                     <ul className="pt-2 space-y-1.5">
                       {space.setupOptions.slice(0, 4).map((opt, idx) => (
                         <li key={idx} className="text-xs text-iron-ink flex items-center gap-2">
-                          <Check className="w-3.5 h-3.5 text-brass shrink-0" />
+                          <Check className="w-3.5 h-3.5 text-brass shrink-0" aria-hidden="true" />
                           <span>{pick(opt)}</span>
                         </li>
                       ))}
@@ -715,26 +796,26 @@ export function HomePage() {
       {/* ===================================================================
           6. CURATED EDITORIAL GALLERY STRIP
          =================================================================== */}
-      <section className="py-20 lg:py-24 bg-alabaster border-b border-hairline">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10">
+      <section className="py-16 sm:py-20 lg:py-24 bg-alabaster border-b border-hairline">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 pb-8 sm:pb-10">
             <div className="max-w-2xl space-y-2.5">
               <h2 className="type-h2 text-iron-ink">{t.gallery.title}</h2>
-              <p className="text-stone-muted">{t.gallery.subtitle}</p>
+              <p className="text-sm sm:text-base text-stone-muted">{t.gallery.subtitle}</p>
             </div>
             <AppLink to="/gallery" className="cs-btn-outline self-start md:self-auto">
               {t.gallery.viewAll}
             </AppLink>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4">
             {gallery.slice(0, 6).map((photo, idx) => {
               const spanClass =
                 idx === 0
-                  ? 'md:col-span-7 aspect-[16/10]'
+                  ? 'md:col-span-7 aspect-[3/2] md:aspect-[16/10]'
                   : idx === 1
-                    ? 'md:col-span-5 aspect-[4/3] md:aspect-auto'
-                    : 'md:col-span-3 aspect-[4/3]';
+                    ? 'md:col-span-5 aspect-[3/2] md:aspect-auto'
+                    : 'md:col-span-3 aspect-[3/2] md:aspect-[4/3]';
               return (
                 <button
                   key={photo.id}
@@ -742,13 +823,14 @@ export function HomePage() {
                   onClick={() => setLightboxIdx(idx)}
                   className={`group relative overflow-hidden border border-hairline bg-surface-card text-start cursor-pointer ${spanClass}`}
                 >
-                  <img
+                  <HotelImage
                     src={photo.src}
                     alt={pick(photo.alt)}
-                    loading="lazy"
+                    crop="landscape"
+                    sizes={idx === 0 ? '(max-width: 768px) 100vw, 58vw' : '(max-width: 768px) 100vw, 33vw'}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <span className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-[#0F1914]/90 via-[#0F1914]/35 to-transparent text-xs text-[#F6F2EA] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5 bg-gradient-to-t from-[#0F1914]/90 via-[#0F1914]/38 to-transparent text-xs text-[#F6F2EA] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                     {pick(photo.caption)}
                   </span>
                 </button>
@@ -761,17 +843,17 @@ export function HomePage() {
       {/* ===================================================================
           7. LOCATION & CHERCHELL GATEWAY
          =================================================================== */}
-      <section className="py-20 lg:py-28 bg-stone-canvas">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <Reveal className="lg:col-span-5 space-y-6">
+      <section className="py-16 sm:py-20 lg:py-28 bg-stone-canvas">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 items-start">
+            <Reveal className="lg:col-span-5 space-y-5 sm:space-y-6">
               <div className="space-y-3">
                 <h2 className="type-h2 text-iron-ink">{t.location.title}</h2>
-                <p className="text-stone-muted">{t.location.subtitle}</p>
+                <p className="text-sm sm:text-base text-stone-muted">{t.location.subtitle}</p>
               </div>
 
               <div className="p-4 border border-hairline bg-surface-card cs-shadow-soft flex items-start gap-3 text-sm">
-                <MapPin className="w-4 h-4 text-crimson shrink-0 mt-1" />
+                <MapPin className="w-4 h-4 text-crimson shrink-0 mt-1" aria-hidden="true" />
                 <div>
                   <p className="text-xs text-stone-muted">{t.location.addressLabel}</p>
                   <p className="text-iron-ink font-medium">{pick(settings.address)}</p>
@@ -816,7 +898,7 @@ export function HomePage() {
               <CherchellMap
                 selectedPlaceId={selectedPlace}
                 onSelectPlace={setSelectedPlace}
-                heightClass="h-[460px] lg:h-[580px]"
+                heightClass="h-[360px] sm:h-[460px] lg:h-[580px]"
               />
             </Reveal>
           </div>
@@ -827,19 +909,19 @@ export function HomePage() {
           8. OFFERS + REVIEWS
          =================================================================== */}
       {promotions.length > 0 && (
-        <section className="py-16 bg-[#18271F] text-[#F6F2EA] border-t border-[#D9B66B]/22">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-            <h2 className="type-h2 text-[#F6F2EA] mb-8">{t.offers.title}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section className="py-14 sm:py-16 bg-[#18271F] text-[#F6F2EA] border-t border-[#D9B66B]/22">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <h2 className="type-h2 text-[#F6F2EA] mb-6 sm:mb-8">{t.offers.title}</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {promotions.map((promo) => (
                 <div
                   key={promo.id}
-                  className="p-6 border border-[#D9B66B]/30 bg-[#0F1914]/75 flex flex-col justify-between gap-4"
+                  className="p-5 sm:p-6 border border-[#D9B66B]/30 bg-[#0F1914]/75 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-4">
-                      <h3 className="font-serif text-xl text-[#D9B66B]">{pick(promo.title)}</h3>
-                      <span className="px-2.5 py-1 text-xs font-semibold bg-[#D9B66B] text-[#0F1914] tabular-nums">
+                      <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(promo.title)}</h3>
+                      <span className="px-2.5 py-1 text-xs font-semibold bg-[#D9B66B] text-[#0F1914] tabular-nums shrink-0">
                         {promo.discountType === 'percentage'
                           ? `−${promo.discountValue}%`
                           : `−${formatMoney(promo.discountValue, settings.currency)}`}
@@ -849,12 +931,12 @@ export function HomePage() {
                   </div>
                   <div className="pt-4 border-t border-[#F6F2EA]/12 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[#C9C1B3]">
-                      Code : <strong className="text-[#F6F2EA]">{promo.code}</strong> · {t.offers.minNights} :{' '}
+                      {promoCodeLabel} : <strong className="text-[#F6F2EA]">{promo.code}</strong> · {t.offers.minNights} :{' '}
                       {promo.minNights}
                     </span>
                     <AppLink
                       to={`/booking?promo=${encodeURIComponent(promo.code)}`}
-                      className="cs-btn-outline-light py-2 px-4 text-xs"
+                      className="cs-btn-outline-light py-2 px-4 text-xs min-h-[38px]"
                     >
                       {t.offers.useCode}
                     </AppLink>

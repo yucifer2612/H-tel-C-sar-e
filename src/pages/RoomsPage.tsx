@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Columns2, Users, X } from 'lucide-react';
+import { HotelImage } from '../components/HotelImage';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { AppLink } from '../context/RouterContext';
@@ -49,13 +50,13 @@ export function RoomsPage() {
           };
 
   return (
-    <div className="pt-[76px]">
-      <section className="relative bg-[#18271F] text-[#F6F2EA] py-16 lg:py-22 border-b border-[#D9B66B]/22 overflow-hidden">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-4">
+    <div className="pt-[64px] lg:pt-[76px]">
+      <section className="relative bg-[#18271F] text-[#F6F2EA] py-12 sm:py-16 lg:py-22 border-b border-[#D9B66B]/22 overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-3 sm:space-y-4">
             <p className="text-xs text-[#D9B66B] font-medium">{t.brand.name} · Cherchell</p>
             <h1 className="type-display text-[#F6F2EA]">{t.rooms.title}</h1>
-            <p className="text-[#D4CEC2] max-w-[60ch] text-base sm:text-lg">{t.rooms.subtitle}</p>
+            <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.rooms.subtitle}</p>
           </div>
           <button
             type="button"
@@ -68,8 +69,8 @@ export function RoomsPage() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-stone-canvas cs-mineral-surface">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="py-12 sm:py-16 lg:py-24 bg-stone-canvas cs-mineral-surface">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           {/* Side-by-Side Comparison Matrix */}
           {compareOpen && (
             <div className="mb-12 border border-hairline-strong bg-surface-card cs-shadow-elevated overflow-hidden">
@@ -185,34 +186,36 @@ export function RoomsPage() {
                   <div className={`lg:col-span-7 space-y-3 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                     <AppLink
                       to={`/rooms/${room.slug}`}
-                      className="group relative block overflow-hidden cs-editorial-frame p-2 aspect-[16/10]"
+                      className="group relative block overflow-hidden cs-editorial-frame p-1.5 sm:p-2 aspect-[3/2] sm:aspect-[16/10]"
                     >
-                      <img
+                      <HotelImage
                         src={activePhoto}
                         alt={pick(room.name)}
+                        crop="landscape"
+                        sizes="(max-width: 1024px) 100vw, 760px"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                       {bestPromo && showRates && (
-                        <span className="absolute top-5 start-5 px-3 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium">
+                        <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium">
                           {bestPromo.badgeText}
                         </span>
                       )}
                     </AppLink>
                     {thumbs.length > 1 && (
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2 sm:gap-2.5">
                         {thumbs.map((url, i) => (
                           <button
                             key={url}
                             type="button"
                             aria-label={`${pick(room.name)} vue ${i + 1}`}
                             onClick={() => setPhotoChoice((p) => ({ ...p, [room.slug]: url }))}
-                            className={`w-20 h-14 overflow-hidden border cursor-pointer ${
+                            className={`w-16 h-12 sm:w-20 sm:h-14 overflow-hidden border cursor-pointer ${
                               activePhoto === url
                                 ? 'border-brass ring-1 ring-brass'
                                 : 'border-hairline opacity-70 hover:opacity-100'
                             }`}
                           >
-                            <img src={url} alt="" className="w-full h-full object-cover" />
+                            <HotelImage src={url} alt="" crop="landscape" sizes="96px" className="w-full h-full object-cover" />
                           </button>
                         ))}
                       </div>

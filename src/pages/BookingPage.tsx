@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Loader2,
+  MessageSquare,
   Minus,
   Plus,
   Printer,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BrandCrest } from '../components/BrandCrest';
 import { DateRangeCalendar } from '../components/DateRangeCalendar';
+import { HotelImage } from '../components/HotelImage';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { useRouter } from '../context/RouterContext';
@@ -38,7 +40,7 @@ export function BookingPage() {
   const { t, locale, pick, formatMoney, formatDate, formatNumber } = useLocale();
   const { rooms, addons, promotions, settings } = usePublicSite();
   const { searchParams } = useRouter();
-  const { bookingDraft: shared } = useSiteControl();
+  const { bookingDraft: shared, openConcierge } = useSiteControl();
   const defaults = useMemo(() => getDefaultStayDates(), []);
 
   const initialRoom = searchParams.get('room') || shared.roomSlug || rooms[0]?.slug || 'chambre-balcon-vue-mer';
@@ -230,39 +232,63 @@ export function BookingPage() {
     { num: '04', label: t.booking.stepGuest, done: Boolean(draft.guestName && draft.guestEmail && draft.guestPhone) },
   ];
 
-  return (
-    <div className="pt-[76px]">
-      {/* Architectural Header with Subtle Facade Watermark */}
-      <section className="relative bg-[#18271F] text-[#F6F2EA] py-14 lg:py-20 border-b border-[#D9B66B]/22 overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <img src="/images/facade-night.jpg" alt="" className="w-full h-full object-cover object-center" />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F1914]/95 via-[#18271F]/88 to-[#18271F]/75" />
+  const selectedBadge = locale === 'ar' ? 'مختارة' : locale === 'en' ? 'Selected' : 'Sélectionnée';
+  const roomsShortUnit = locale === 'ar' ? 'غرف' : locale === 'en' ? 'rm.' : 'ch.';
+  const conciergeAssistLabel =
+    locale === 'ar' ? 'مساعدة الكونسيرج' : locale === 'en' ? 'Concierge help' : 'Aide Concierge';
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-medium text-[#D9B66B]">{t.brand.city} · {t.brand.motto}</p>
-            <h1 className="type-display text-[#F6F2EA]">{t.booking.title}</h1>
-            <p className="text-[#D4CEC2] text-base">{t.booking.subtitle}</p>
+  return (
+    <div className="pt-[64px] lg:pt-[76px]">
+      {/* Architectural Header with Subtle Facade Watermark */}
+      <section className="relative bg-[#18271F] text-[#F6F2EA] py-10 sm:py-14 lg:py-20 border-b border-[#D9B66B]/22 overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <HotelImage
+            src="/images/facade-night.jpg"
+            alt=""
+            crop="landscape"
+            priority
+            sizes="100vw"
+            className="w-full h-full object-cover"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#0F1914]/95 via-[#18271F]/88 to-[#18271F]/75" />
+
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-5 sm:space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2.5 sm:space-y-3">
+              <p className="text-xs font-medium text-[#D9B66B]">{t.brand.city} · {t.brand.motto}</p>
+              <h1 className="type-display text-[#F6F2EA]">{t.booking.title}</h1>
+              <p className="text-[#D4CEC2] text-sm sm:text-base leading-relaxed">{t.booking.subtitle}</p>
+            </div>
+            <button
+              type="button"
+              data-testid="booking-mobile-concierge"
+              onClick={() => openConcierge('chat')}
+              className="lg:hidden self-start inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 text-xs font-medium bg-[#0F1914]/75 border border-[#D9B66B]/45 text-[#F6F2EA] hover:border-[#D9B66B] rounded-[2px] transition-colors cursor-pointer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B]" aria-hidden="true" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" aria-hidden="true" />
+              <span>{conciergeAssistLabel}</span>
+            </button>
           </div>
 
           {!confirmed && (
-            <ol className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <ol className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pt-1">
               {stepsMeta.map((st) => (
                 <li
                   key={st.num}
-                  className={`px-4 py-3 border backdrop-blur-sm flex items-center gap-3 text-xs ${
+                  className={`px-2.5 sm:px-4 py-2.5 sm:py-3 border backdrop-blur-sm flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs ${
                     st.done
                       ? 'bg-[#D9B66B]/14 border-[#D9B66B]/55 text-[#F6F2EA]'
                       : 'bg-[#0F1914]/50 border-[#F6F2EA]/16 text-[#C9C1B3]'
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 flex items-center justify-center rounded-full text-[11px] font-semibold shrink-0 ${
+                    className={`w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-[10px] sm:text-[11px] font-semibold shrink-0 ${
                       st.done ? 'bg-[#D9B66B] text-[#0F1914]' : 'border border-[#F6F2EA]/30 text-[#D9B66B]'
                     }`}
                   >
-                    {st.done ? <Check className="w-3.5 h-3.5" /> : st.num}
+                    {st.done ? <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : st.num}
                   </span>
                   <span className="truncate font-medium">{st.label}</span>
                 </li>
@@ -272,8 +298,8 @@ export function BookingPage() {
         </div>
       </section>
 
-      <section className="py-14 lg:py-20 bg-stone-canvas cs-mineral-surface">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="py-10 sm:py-14 lg:py-20 bg-stone-canvas cs-mineral-surface">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           {confirmed ? (
             /* Embossed Hotel Confirmation Certificate */
             <div className="max-w-3xl mx-auto cs-editorial-frame p-8 sm:p-12 space-y-8">
@@ -477,16 +503,18 @@ export function BookingPage() {
                               : 'border-hairline bg-surface-card hover:border-brass'
                           } ${exceedsCap ? 'opacity-60' : ''}`}
                         >
-                          <div className="relative aspect-[16/10] w-full overflow-hidden">
-                            <img
+                          <div className="relative aspect-[3/2] sm:aspect-[16/10] w-full overflow-hidden">
+                            <HotelImage
                               src={room.imageUrl}
                               alt={pick(room.name)}
+                              crop="landscape"
+                              sizes="(max-width: 768px) 100vw, 440px"
                               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                             />
                             {active && (
                               <span className="absolute top-3 end-3 px-2.5 py-1 text-[11px] font-semibold bg-[#18271F] text-[#D9B66B] inline-flex items-center gap-1">
                                 <Check className="w-3 h-3" />
-                                Sélectionnée
+                                {selectedBadge}
                               </span>
                             )}
                             <span className="absolute bottom-2.5 start-2.5 px-2.5 py-0.5 text-[11px] bg-[#0F1914]/82 text-[#F6F2EA] backdrop-blur-sm">
@@ -521,7 +549,7 @@ export function BookingPage() {
                                 <span className="text-xs text-stone-muted">{t.rooms.rateOnRequest}</span>
                               )}
                               <span className="text-[11px] text-brass font-medium">
-                                {room.operationalRooms} ch.
+                                {room.operationalRooms} {roomsShortUnit}
                               </span>
                             </div>
                           </div>
@@ -582,18 +610,18 @@ export function BookingPage() {
                     <label className="block text-xs font-medium text-stone-muted mb-2">
                       {t.booking.promoLabel}
                     </label>
-                    <div className="flex gap-2.5 max-w-md">
+                    <div className="flex gap-2 sm:gap-2.5 max-w-md">
                       <input
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                         placeholder={t.booking.promoPlaceholder}
-                        className="flex-1 px-4 py-2.5 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] uppercase tracking-wider"
+                        className="flex-1 min-w-0 px-3.5 sm:px-4 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] uppercase tracking-wider"
                       />
                       <button
                         type="button"
                         onClick={() => setAppliedPromo(promoInput.trim().toUpperCase())}
-                        className="cs-btn-outline py-2.5 px-5 text-xs"
+                        className="cs-btn-outline py-2.5 px-4 sm:px-5 text-xs shrink-0 min-h-[44px]"
                       >
                         <Tag className="w-3.5 h-3.5" />
                         <span>{t.booking.apply}</span>
@@ -654,7 +682,7 @@ export function BookingPage() {
                         autoComplete="name"
                         value={draft.guestName}
                         onChange={(e) => setDraft((d) => ({ ...d, guestName: e.target.value }))}
-                        className="w-full px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
+                        className="w-full px-3.5 sm:px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
                       />
                       {errors.guestName && <p className="text-xs text-crimson mt-1">{errors.guestName}</p>}
                     </div>
@@ -670,7 +698,7 @@ export function BookingPage() {
                         spellCheck={false}
                         value={draft.guestEmail}
                         onChange={(e) => setDraft((d) => ({ ...d, guestEmail: e.target.value }))}
-                        className="w-full px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
+                        className="w-full px-3.5 sm:px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
                       />
                       {errors.guestEmail && <p className="text-xs text-crimson mt-1">{errors.guestEmail}</p>}
                     </div>
@@ -685,7 +713,7 @@ export function BookingPage() {
                         autoComplete="tel"
                         value={draft.guestPhone}
                         onChange={(e) => setDraft((d) => ({ ...d, guestPhone: e.target.value }))}
-                        className="w-full px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
+                        className="w-full px-3.5 sm:px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
                       />
                       {errors.guestPhone && <p className="text-xs text-crimson mt-1">{errors.guestPhone}</p>}
                     </div>
@@ -699,7 +727,7 @@ export function BookingPage() {
                       rows={3}
                       value={draft.specialRequests}
                       onChange={(e) => setDraft((d) => ({ ...d, specialRequests: e.target.value }))}
-                      className="w-full px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
+                      className="w-full px-3.5 sm:px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] focus:border-brass"
                     />
                   </div>
 
@@ -753,10 +781,13 @@ export function BookingPage() {
                 <div className="p-5 space-y-4 lg:max-h-[calc(100vh-236px)] lg:overflow-y-auto">
                   {selectedRoom && (
                     <div className="flex gap-3.5 pb-4 border-b border-hairline">
-                      <img
+                      <HotelImage
                         src={selectedRoom.imageUrl}
                         alt={pick(selectedRoom.name)}
-                        className="w-22 h-16 object-cover border border-hairline shrink-0"
+                        crop="landscape"
+                        sizes="96px"
+                        pictureClassName="w-22 h-16 shrink-0 block border border-hairline overflow-hidden"
+                        className="w-full h-full object-cover"
                       />
                       <div className="text-sm min-w-0">
                         <p className="font-serif text-iron-ink leading-snug">{pick(selectedRoom.name)}</p>
@@ -899,14 +930,14 @@ export function BookingPage() {
                 value={lookupRef}
                 onChange={(e) => setLookupRef(e.target.value.toUpperCase())}
                 placeholder={t.booking.lookupRefPlaceholder}
-                className="sm:col-span-5 px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] uppercase"
+                className="sm:col-span-5 px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px] uppercase"
               />
               <input
                 type="text"
                 value={lookupContact}
                 onChange={(e) => setLookupContact(e.target.value)}
                 placeholder={t.booking.lookupContactPlaceholder}
-                className="sm:col-span-5 px-4 py-3 text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px]"
+                className="sm:col-span-5 px-4 py-3 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-alabaster text-iron-ink rounded-[2px]"
               />
               <button type="submit" disabled={lookupLoading} className="sm:col-span-2 cs-btn-primary py-3">
                 <Search className="w-4 h-4" />

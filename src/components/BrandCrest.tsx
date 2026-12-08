@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useLocale } from '../context/LocaleContext';
 import { BRAND_LOGO_PATH, BRAND_LOGO_SOLID_PATH } from '../data/hotelData';
 
 interface BrandCrestProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   showWordmark?: boolean;
+  compact?: boolean;
   tone?: 'light' | 'dark';
   className?: string;
 }
@@ -11,40 +13,77 @@ interface BrandCrestProps {
 export function BrandCrest({
   size = 'md',
   showWordmark = true,
+  compact = false,
   tone = 'light',
   className = '',
 }: BrandCrestProps) {
-  const [src, setSrc] = useState(BRAND_LOGO_PATH);
+  const { locale, t } = useLocale();
+  const [fallbackLevel, setFallbackLevel] = useState<0 | 1 | 2>(0);
+
+  const prefer320 = size === 'lg';
+  const webpSrc = prefer320 ? '/brand/hotel-cesaree-logo-320.webp' : '/brand/hotel-cesaree-logo-160.webp';
+  const pngSrc = prefer320 ? '/brand/hotel-cesaree-logo-320.png' : '/brand/hotel-cesaree-logo-160.png';
+
+  const imgSrc =
+    fallbackLevel === 0 ? pngSrc : fallbackLevel === 1 ? BRAND_LOGO_PATH : BRAND_LOGO_SOLID_PATH;
 
   const imgDims =
-    size === 'sm'
-      ? 'h-10 w-10'
-      : size === 'lg'
-        ? 'h-20 w-20'
-        : 'h-12 w-12';
+    size === 'xs'
+      ? 'h-8 w-8'
+      : size === 'sm'
+        ? compact
+          ? 'h-8 w-8 sm:h-9 sm:w-9'
+          : 'h-9 w-9 sm:h-10 sm:w-10'
+        : size === 'lg'
+          ? 'h-16 w-16 sm:h-20 sm:w-20'
+          : compact
+            ? 'h-8 w-8 sm:h-10 sm:w-10'
+            : 'h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12';
 
-  const textPrimary = tone === 'light' ? 'text-[#F7F4EE]' : 'text-iron-ink';
-  const textSub = tone === 'light' ? 'text-[#D4AF63]' : 'text-brass';
+  const textPrimary = tone === 'light' ? 'text-[#F6F2EA]' : 'text-iron-ink';
+  const textSub = tone === 'light' ? 'text-[#D9B66B]' : 'text-brass';
+
+  const shortSub = locale === 'ar' ? 'شرشال' : 'Cherchell';
+  const fullSub = locale === 'ar' ? 'شرشال · تاريخ وثقافة' : 'Cherchell · Histoire & Culture';
 
   return (
-    <span className={`inline-flex items-center gap-3 select-none ${className}`}>
-      <img
-        src={src}
-        alt="Hôtel Césarée — Histoire et Culture"
-        onError={() => {
-          if (src !== BRAND_LOGO_SOLID_PATH) setSrc(BRAND_LOGO_SOLID_PATH);
-        }}
-        className={`${imgDims} object-contain shrink-0 ${
-          src === BRAND_LOGO_SOLID_PATH ? 'rounded-sm bg-black p-0.5' : ''
-        }`}
-      />
+    <span className={`inline-flex items-center gap-2.5 sm:gap-3 select-none min-w-0 ${className}`}>
+      <picture className="shrink-0 block">
+        {fallbackLevel === 0 && <source type="image/webp" srcSet={webpSrc} />}
+        <img
+          src={imgSrc}
+          alt={`${t.brand.name} — ${t.brand.motto}`}
+          width={prefer320 ? 320 : 160}
+          height={prefer320 ? 306 : 153}
+          decoding="async"
+          onError={() => {
+            if (fallbackLevel < 2) setFallbackLevel((l) => (l + 1) as 0 | 1 | 2);
+          }}
+          className={`${imgDims} object-contain shrink-0 transition-[width,height] duration-300 ease-out ${
+            fallbackLevel === 2 ? 'rounded-sm bg-black p-0.5' : ''
+          }`}
+        />
+      </picture>
+
       {showWordmark && (
-        <span className="flex flex-col leading-tight text-start">
-          <span className={`font-serif text-[1.05rem] sm:text-[1.15rem] tracking-[0.02em] ${textPrimary}`}>
-            Hôtel Césarée
+        <span className="flex flex-col leading-none text-start min-w-0">
+          <span
+            translate={locale === 'ar' ? undefined : 'no'}
+            className={`font-serif truncate transition-[font-size] duration-300 ${
+              compact
+                ? 'text-[0.96rem] sm:text-[1.06rem]'
+                : 'text-[1.02rem] sm:text-[1.14rem]'
+            } ${locale === 'ar' ? 'tracking-normal leading-[1.25]' : 'tracking-[0.02em] leading-[1.15]'} ${textPrimary}`}
+          >
+            {t.brand.name}
           </span>
-          <span className={`text-[11px] font-medium tracking-[0.06em] opacity-90 ${textSub}`}>
-            Cherchell · Histoire &amp; Culture
+          <span
+            className={`mt-1 truncate font-medium opacity-92 ${
+              compact ? 'text-[9.5px] sm:text-[10.5px]' : 'text-[10px] sm:text-[11px]'
+            } ${locale === 'ar' ? 'tracking-normal' : 'tracking-[0.06em]'} ${textSub}`}
+          >
+            <span className="sm:hidden">{shortSub}</span>
+            <span className="hidden sm:inline">{fullSub}</span>
           </span>
         </span>
       )}

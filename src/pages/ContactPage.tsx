@@ -48,17 +48,24 @@ export function ContactPage() {
     }
   };
 
+  const faqTitle =
+    locale === 'ar'
+      ? 'الأسئلة الشائعة'
+      : locale === 'en'
+        ? 'Frequently Asked Questions'
+        : 'Questions fréquentes';
+
   return (
-    <div className="pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-16 lg:py-20 border-b border-[#D4AF63]/20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-4">
+    <div className="pt-[64px] lg:pt-[76px]">
+      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D4AF63]/20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <h1 className="type-display text-[#F7F4EE]">{t.contact.title}</h1>
-          <p className="text-[#D4CEC2] max-w-[60ch] text-base sm:text-lg">{t.contact.subtitle}</p>
+          <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.contact.subtitle}</p>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-stone-canvas">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <section className="py-12 sm:py-16 lg:py-24 bg-stone-canvas">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Verified Information & Inquiry Form */}
           <div className="lg:col-span-5 space-y-6">
             <div className="divide-y divide-hairline border border-hairline bg-alabaster">
@@ -137,7 +144,7 @@ export function ContactPage() {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -148,7 +155,7 @@ export function ContactPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                       />
                     </div>
                     <div>
@@ -157,7 +164,7 @@ export function ContactPage() {
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                        className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                       />
                     </div>
                   </div>
@@ -167,7 +174,7 @@ export function ContactPage() {
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   <div>
@@ -178,7 +185,7 @@ export function ContactPage() {
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
+                      className="w-full px-3.5 py-2.5 min-h-[44px] text-[16px] sm:text-sm border border-hairline bg-stone-canvas text-iron-ink rounded-[2px]"
                     />
                   </div>
                   {error && <p className="text-xs text-crimson">{error}</p>}
@@ -195,12 +202,12 @@ export function ContactPage() {
             <CherchellMap
               selectedPlaceId={selectedPlace}
               onSelectPlace={setSelectedPlace}
-              heightClass="h-[460px]"
+              heightClass="h-[360px] sm:h-[460px]"
             />
 
             {faqs.length > 0 && (
               <div className="space-y-4">
-                <h2 className="type-h3 text-iron-ink">Questions fréquentes</h2>
+                <h2 className="type-h3 text-iron-ink">{faqTitle}</h2>
                 <div className="divide-y divide-hairline border-y border-hairline">
                   {faqs.map((f) => (
                     <details key={f.id} className="py-4 group">

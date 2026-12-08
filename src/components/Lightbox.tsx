@@ -53,14 +53,14 @@ export function Lightbox({ photos, activeIndex, onClose, onSelect }: LightboxPro
           role="dialog"
           aria-modal="true"
           aria-label={pick(current.caption)}
-          className="fixed inset-0 z-[90] bg-[#0D1410]/96 backdrop-blur-md flex flex-col text-[#F7F4EE]"
+          className="fixed inset-0 z-[90] bg-[#0D1410]/96 backdrop-blur-md flex flex-col text-[#F7F4EE] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] overscroll-contain"
           onClick={onClose}
         >
           <div
             className="flex items-center justify-between px-6 py-4 border-b border-[#F7F4EE]/12"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-xs text-[#C8C1B4] tabular-nums">
+            <div className="text-xs text-[#C8C1B4] tabular-nums truncate pe-3">
               {String(activeIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')} ·{' '}
               {pick(current.locationNote)}
             </div>
