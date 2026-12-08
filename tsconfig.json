@@ -24,6 +24,6 @@
     "noEmit": true,
     "strict": false
   },
-  "include": ["src", "server", "api", "server.ts"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src", "server", "server.ts"],
+  "exclude": ["node_modules", "dist", "api/index.mjs"]
 }

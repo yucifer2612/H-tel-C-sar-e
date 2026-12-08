@@ -59,10 +59,14 @@ export function createApp(): express.Express {
   const uploadsDir = process.env.VERCEL
     ? path.join('/tmp', 'cesaree-hotel-uploads')
     : path.resolve(process.cwd(), 'public', 'uploads');
-  if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
+  try {
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+    app.use('/uploads', express.static(uploadsDir));
+  } catch (dirErr) {
+    console.warn('[Hôtel Césarée] Could not initialize uploads dir:', dirErr);
   }
-  app.use('/uploads', express.static(uploadsDir));
 
   // Dynamic XML Sitemap for SEO
   app.get('/sitemap.xml', async (req, res, next) => {
@@ -127,7 +131,7 @@ export function createApp(): express.Express {
 
   app.use(
     (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-      console.error('[Hôtel Césarée API Error]', err?.message || err);
+      console.error('[Hôtel Césarée API Error]', err?.stack || err?.message || err);
       const status = Number(err?.status) || 500;
       const safeMessage =
         status >= 500 && process.env.VERCEL

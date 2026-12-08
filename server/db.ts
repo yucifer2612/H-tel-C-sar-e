@@ -1,9 +1,8 @@
-import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createClient, type Client, type InValue, type ResultSet } from '@libsql/client/http';
+import { createClient as createHttpLibsqlClient, type Client, type InValue, type ResultSet } from '@libsql/client/http';
 
-export type DbDriver = 'turso' | 'local_sqlite' | 'ephemeral_tmp';
+export type DbDriver = 'turso' | 'local_sqlite' | 'ephemeral_tmp' | 'initializing';
 
 export interface RunResult {
   changes: number;
@@ -108,7 +107,7 @@ function normalizeLocalRow(row: unknown): any {
   return out;
 }
 
-function createLocalSqliteClient(nativeDb: DatabaseSync, driver: DbDriver): DbClient {
+function createLocalSqliteClient(nativeDb: any, driver: DbDriver): DbClient {
   let txQueue: Promise<unknown> = Promise.resolve();
 
   const executor: DbExecutor = {
@@ -167,19 +166,13 @@ function createLocalSqliteClient(nativeDb: DatabaseSync, driver: DbDriver): DbCl
   };
 }
 
-function createTursoClient(rawUrl: string, authToken: string): DbClient {
-  const httpUrl = rawUrl.trim().replace(/^libsql:\/\//i, 'https://');
-  const client = createClient({
-    url: httpUrl,
-    authToken: authToken.trim() || undefined,
-  });
-
+function wrapLibsqlClient(client: Client, driver: DbDriver, persistent: boolean): DbClient {
   const baseExecutor = createTursoExecutor(client);
 
   return {
     ...baseExecutor,
-    driver: 'turso',
-    persistent: true,
+    driver,
+    persistent,
     async transaction<T>(fn: (tx: DbExecutor) => Promise<T>): Promise<T> {
       const rawTx = await client.transaction('write');
       const txExec: DbExecutor = {
@@ -239,49 +232,114 @@ function createTursoClient(rawUrl: string, authToken: string): DbClient {
   };
 }
 
+function createTursoClient(rawUrl: string, authToken: string): DbClient {
+  const httpUrl = rawUrl.trim().replace(/^libsql:\/\//i, 'https://');
+  const client = createHttpLibsqlClient({
+    url: httpUrl,
+    authToken: authToken.trim() || undefined,
+  });
+  return wrapLibsqlClient(client, 'turso', true);
+}
+
 let dbInstance: DbClient | null = null;
+let dbInitPromise: Promise<DbClient> | null = null;
 let migrationPromise: Promise<void> | null = null;
+
+async function resolveDb(): Promise<DbClient> {
+  if (dbInstance) return dbInstance;
+  if (dbInitPromise) return dbInitPromise;
+
+  dbInitPromise = (async () => {
+    const tursoUrl = (process.env.TURSO_DATABASE_URL || '').trim();
+    const tursoToken = (process.env.TURSO_AUTH_TOKEN || '').trim();
+
+    if (tursoUrl) {
+      dbInstance = createTursoClient(tursoUrl, tursoToken);
+      return dbInstance;
+    }
+
+    if (process.env.VERCEL) {
+      console.warn(
+        '[Hôtel Césarée DB] WARNING: TURSO_DATABASE_URL is not configured on Vercel. Falling back to ephemeral /tmp SQLite.'
+      );
+    }
+
+    const driver: DbDriver = process.env.VERCEL ? 'ephemeral_tmp' : 'local_sqlite';
+    let fileReady = false;
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      fileReady = true;
+    } catch (dirErr) {
+      console.warn('[Hôtel Césarée DB] Could not prepare data dir, using in-memory SQLite:', dirErr);
+    }
+
+    // 1. Prefer built-in node:sqlite (Node 22.13+ / Node 24) via computed specifier so bundlers do not fail on older Node runtimes
+    try {
+      const sqliteSpec = ['node', 'sqlite'].join(':');
+      const sqliteMod: any = await import(sqliteSpec);
+      const DatabaseSyncCtor = sqliteMod?.DatabaseSync;
+      if (DatabaseSyncCtor) {
+        const nativeDb = new DatabaseSyncCtor(fileReady ? DB_PATH : ':memory:');
+        try {
+          if (fileReady) nativeDb.exec('PRAGMA journal_mode = WAL;');
+          nativeDb.exec('PRAGMA foreign_keys = ON;');
+        } catch {
+          // Ignore pragma warnings on ephemeral filesystems
+        }
+        dbInstance = createLocalSqliteClient(nativeDb, driver);
+        return dbInstance;
+      }
+    } catch (sqliteErr) {
+      console.warn(
+        '[Hôtel Césarée DB] Built-in node:sqlite unavailable on this runtime; falling back to @libsql/client:',
+        (sqliteErr as any)?.message || sqliteErr
+      );
+    }
+
+    // 2. Fallback to @libsql/client (supports file: and :memory: on Node 20/22 without node:sqlite)
+    const libsqlMod = await import('@libsql/client');
+    const url = fileReady ? `file:${DB_PATH}` : ':memory:';
+    const localClient = libsqlMod.createClient({ url });
+    try {
+      await localClient.execute('PRAGMA foreign_keys = ON');
+    } catch {
+      // Ignore pragma error if unsupported
+    }
+    dbInstance = wrapLibsqlClient(localClient, driver, driver === 'local_sqlite');
+    return dbInstance;
+  })().catch((err) => {
+    dbInitPromise = null;
+    throw err;
+  });
+
+  return dbInitPromise;
+}
 
 export function getDb(): DbClient {
   if (dbInstance) return dbInstance;
-
   const tursoUrl = (process.env.TURSO_DATABASE_URL || '').trim();
   const tursoToken = (process.env.TURSO_AUTH_TOKEN || '').trim();
-
   if (tursoUrl) {
     dbInstance = createTursoClient(tursoUrl, tursoToken);
     return dbInstance;
   }
-
-  if (process.env.VERCEL) {
-    console.warn(
-      '[Hôtel Césarée DB] WARNING: TURSO_DATABASE_URL is not configured on Vercel. Falling back to ephemeral /tmp SQLite.'
-    );
-  }
-
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-
-  const nativeDb = new DatabaseSync(DB_PATH);
-  nativeDb.exec('PRAGMA journal_mode = WAL;');
-  nativeDb.exec('PRAGMA foreign_keys = ON;');
-
-  const driver: DbDriver = process.env.VERCEL ? 'ephemeral_tmp' : 'local_sqlite';
-  dbInstance = createLocalSqliteClient(nativeDb, driver);
-  return dbInstance;
+  throw new Error('Database not initialized yet — ensure initDb() is awaited before calling getDb().');
 }
 
 export function getDbStatus(): { driver: DbDriver; persistent: boolean } {
-  const db = getDb();
+  if (!dbInstance) {
+    return { driver: 'initializing', persistent: false };
+  }
   return {
-    driver: db.driver,
-    persistent: db.persistent,
+    driver: dbInstance.driver,
+    persistent: dbInstance.persistent,
   };
 }
 
 export async function initDb(): Promise<DbClient> {
-  const db = getDb();
+  const db = await resolveDb();
   if (!migrationPromise) {
     migrationPromise = runMigrations(db).catch((err) => {
       migrationPromise = null;
