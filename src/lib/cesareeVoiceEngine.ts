@@ -45,6 +45,7 @@ export interface RealtimeVoiceCallbacks {
     conversationId: string;
     speechRate: number;
     prewarmedMicPromise?: Promise<MediaStream> | null;
+    micAlreadyVerified?: boolean;
   }) => void;
 }
 
@@ -417,21 +418,32 @@ export class CesareeRealtimeVoiceController {
     this.audioEngine = engine;
     this.callbacks.onStatusChange('connecting');
 
-    const classifyCloseHint = (code?: number, reason?: string): string => {
+    const classifyCloseHint = (code?: number, reason?: string): { diag: string; isBillingOrQuota: boolean } => {
       const base = code ? `WS-${code}` : 'WS-CLOSED';
       const r = String(reason || '').toLowerCase();
-      if (!r) return base;
-      if (r.includes('model') || r.includes('not found') || r.includes('bidi')) return `${base}·M`;
-      if (r.includes('tool') || r.includes('function') || r.includes('schema') || r.includes('property')) return `${base}·T`;
-      if (r.includes('config') || r.includes('vad') || r.includes('activity') || r.includes('not implemented')) return `${base}·C`;
-      if (r.includes('token') || r.includes('auth') || r.includes('key') || r.includes('permission')) return `${base}·A`;
-      return base;
+      if (!r) return { diag: base, isBillingOrQuota: false };
+      if (r.includes('billing') || r.includes('free tier') || r.includes('paid tier') || r.includes('quota')) {
+        return { diag: `${base}·B`, isBillingOrQuota: true };
+      }
+      if (r.includes('model') || r.includes('not found') || r.includes('bidi')) {
+        return { diag: `${base}·M`, isBillingOrQuota: false };
+      }
+      if (r.includes('tool') || r.includes('function') || r.includes('schema') || r.includes('property')) {
+        return { diag: `${base}·T`, isBillingOrQuota: false };
+      }
+      if (r.includes('config') || r.includes('vad') || r.includes('activity') || r.includes('not implemented')) {
+        return { diag: `${base}·C`, isBillingOrQuota: false };
+      }
+      if (r.includes('token') || r.includes('auth') || r.includes('key') || r.includes('permission')) {
+        return { diag: `${base}·A`, isBillingOrQuota: false };
+      }
+      return { diag: base, isBillingOrQuota: false };
     };
 
     const openLiveSocket = async (
       liveTokenResp: any,
       minimalSetup: boolean
-    ): Promise<{ ok: boolean; diag: string; code?: number }> => {
+    ): Promise<{ ok: boolean; diag: string; code?: number; isBillingOrQuota?: boolean }> => {
       const apiVersion = String(liveTokenResp.apiVersion || 'v1alpha');
       const model = String(liveTokenResp.model || 'gemini-2.5-flash-native-audio-preview-12-2025');
       this.setupComplete = false;
@@ -441,9 +453,9 @@ export class CesareeRealtimeVoiceController {
         httpOptions: { apiVersion },
       });
 
-      let resolveHandshake!: (res: { ok: boolean; diag: string; code?: number }) => void;
+      let resolveHandshake!: (res: { ok: boolean; diag: string; code?: number; isBillingOrQuota?: boolean }) => void;
       let settled = false;
-      const settle = (res: { ok: boolean; diag: string; code?: number }) => {
+      const settle = (res: { ok: boolean; diag: string; code?: number; isBillingOrQuota?: boolean }) => {
         if (settled) return;
         settled = true;
         if (this.handshakeTimer !== null) {
@@ -452,7 +464,7 @@ export class CesareeRealtimeVoiceController {
         }
         resolveHandshake(res);
       };
-      const handshakePromise = new Promise<{ ok: boolean; diag: string; code?: number }>((resolve) => {
+      const handshakePromise = new Promise<{ ok: boolean; diag: string; code?: number; isBillingOrQuota?: boolean }>((resolve) => {
         resolveHandshake = resolve;
       });
       this.handshakeTimer = window.setTimeout(() => {
@@ -515,7 +527,7 @@ export class CesareeRealtimeVoiceController {
             this.fail(localizedMessage(this.locale, 'network'), 'WS-ERR');
           },
           onclose: (ev: any) => {
-            const diag = classifyCloseHint(ev?.code, ev?.reason);
+            const { diag, isBillingOrQuota } = classifyCloseHint(ev?.code, ev?.reason);
             console.warn('[cesaree-voice] Realtime socket closed:', {
               apiVersion,
               model,
@@ -525,7 +537,7 @@ export class CesareeRealtimeVoiceController {
             });
             if (this.isStale(id)) return;
             if (!settled) {
-              settle({ ok: false, diag, code: Number(ev?.code || 0) });
+              settle({ ok: false, diag, code: Number(ev?.code || 0), isBillingOrQuota });
               return;
             }
             this.fail(localizedMessage(this.locale, 'network'), diag);
@@ -549,7 +561,7 @@ export class CesareeRealtimeVoiceController {
 
       if (!liveSession) {
         const res = await handshakePromise;
-        return { ok: false, diag: res.diag || 'WS-TIMEOUT', code: res.code };
+        return { ok: false, diag: res.diag || 'WS-TIMEOUT', code: res.code, isBillingOrQuota: res.isBillingOrQuota };
       }
 
       this.session = liveSession;
@@ -572,9 +584,13 @@ export class CesareeRealtimeVoiceController {
         return;
       }
 
-      // Automatic single retry on handshake 1007/1008: request a fresh single-use token
+      // Automatic single retry on non-billing handshake 1007/1008: request a fresh single-use token
       // trying the next discovered live model (or minimal setup if only one model exists).
-      if (!attemptResult.ok && (attemptResult.code === 1008 || attemptResult.code === 1007)) {
+      if (
+        !attemptResult.ok &&
+        !attemptResult.isBillingOrQuota &&
+        (attemptResult.code === 1008 || attemptResult.code === 1007)
+      ) {
         const failedModel = String(tokenResp.model || '');
         const useMinimal = !tokenResp.hasAlternateModels || attemptResult.code === 1007;
         try {
@@ -604,6 +620,27 @@ export class CesareeRealtimeVoiceController {
       }
 
       if (!attemptResult.ok) {
+        // In auto mode, gracefully fall back to browser speech + grounded DeepSeek engine
+        // whenever Web Speech API is supported (e.g. if the cloud project's billing/quota blocks Live API).
+        const hasBrowserSpeech =
+          typeof window !== 'undefined' &&
+          Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+        if (tokenResp.fallbackAllowed && hasBrowserSpeech) {
+          console.warn(
+            '[cesaree-voice] Realtime audio unavailable (%s); falling back seamlessly to browser_speech.',
+            attemptResult.diag
+          );
+          this.teardown();
+          this.callbacks.onModeResolved('browser_speech');
+          this.callbacks.onRequestBrowserFallback({
+            conversationId: this.conversationId,
+            speechRate: this.speechRate,
+            prewarmedMicPromise: null,
+            micAlreadyVerified: true,
+          });
+          return;
+        }
+
         this.fail(
           attemptResult.diag === 'WS-TIMEOUT'
             ? localizedMessage(this.locale, 'timeout')

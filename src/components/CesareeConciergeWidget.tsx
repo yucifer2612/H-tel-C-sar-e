@@ -417,7 +417,7 @@ export function CesareeConciergeWidget() {
   );
 
   const startBrowserSpeechSession = useCallback(
-    async (prewarmedMicPromise?: Promise<MediaStream> | null) => {
+    async (prewarmedMicPromise?: Promise<MediaStream> | null, micAlreadyVerified = false) => {
       const releaseMic = () => {
         if (prewarmedMicPromise) {
           void prewarmedMicPromise.then(
@@ -463,9 +463,11 @@ export function CesareeConciergeWidget() {
           rafRef.current = requestAnimationFrame(tick);
         }
       } catch {
-        setVoiceStatus('error');
-        setVoiceError(t.concierge.voicePermissionDenied);
-        return;
+        if (!micAlreadyVerified) {
+          setVoiceStatus('error');
+          setVoiceError(t.concierge.voicePermissionDenied);
+          return;
+        }
       }
 
       const rec = new SpeechRec();
@@ -595,8 +597,8 @@ export function CesareeConciergeWidget() {
           setVoiceError(msg);
           setVoiceDiagCode(diagCode || '');
         },
-        onRequestBrowserFallback: ({ prewarmedMicPromise: mic }) => {
-          void startBrowserSpeechSession(mic);
+        onRequestBrowserFallback: ({ prewarmedMicPromise: mic, micAlreadyVerified }) => {
+          void startBrowserSpeechSession(mic, Boolean(micAlreadyVerified));
         },
       });
       voiceControllerRef.current = controller;

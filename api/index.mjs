@@ -6302,6 +6302,7 @@ var discoveredModelsCache = /* @__PURE__ */ new Map();
 function rankLiveModel(id) {
   const m = id.toLowerCase();
   if (m === "gemini-2.5-flash-native-audio-preview-12-2025") return 100;
+  if (m === "gemini-4-live") return 98;
   if (m === "gemini-3.1-flash-live-preview") return 95;
   if (m.includes("2.5-flash-native-audio-preview")) return 90;
   if (m.includes("native-audio") && !m.includes("thinking")) return 85;
@@ -6513,6 +6514,7 @@ ${recentSummary}` : "",
       token: authToken.name,
       apiVersion,
       model: liveModel,
+      fallbackAllowed: !strictRealtime,
       hasAlternateModels: availableModels.some(
         (m) => m.toLowerCase() !== liveModel.toLowerCase() && !excludeModels.some((ex) => ex.toLowerCase() === m.toLowerCase())
       ),
