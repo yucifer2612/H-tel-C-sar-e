@@ -868,24 +868,35 @@ export function HomePage() {
               <div className="space-y-2.5 pt-2">
                 <h3 className="font-serif text-base text-iron-ink">{t.location.nearbyTitle}</h3>
                 <div className="divide-y divide-hairline border-y border-hairline">
-                  {VERIFIED_CHERCHELL_PLACES.map((place) => (
+                  {VERIFIED_CHERCHELL_PLACES.map((place, idx) => (
                     <button
                       key={place.id}
                       type="button"
                       onClick={() => setSelectedPlace(place.id)}
-                      className={`w-full py-3 px-3 text-start transition-colors cursor-pointer ${
+                      className={`w-full py-3 px-3 text-start transition-colors cursor-pointer flex items-start gap-3 ${
                         selectedPlace === place.id
                           ? 'bg-cypress text-[#F6F2EA]'
                           : 'hover:bg-alabaster text-iron-ink'
                       }`}
                     >
-                      <span className="block font-serif text-sm">{pick(place.name)}</span>
                       <span
-                        className={`block text-xs mt-0.5 ${
-                          selectedPlace === place.id ? 'text-[#D4CEC2]' : 'text-stone-muted'
+                        className={`mt-0.5 w-6 h-6 shrink-0 rounded-full border text-[10px] font-bold tabular-nums flex items-center justify-center ${
+                          selectedPlace === place.id
+                            ? 'bg-[#D9B66B] text-[#0F1914] border-[#D9B66B]'
+                            : 'bg-surface-card text-brass border-hairline-strong'
                         }`}
                       >
-                        {pick(place.description)}
+                        {idx === 0 ? '★' : String(idx).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-serif text-sm">{pick(place.name)}</span>
+                        <span
+                          className={`block text-xs mt-0.5 ${
+                            selectedPlace === place.id ? 'text-[#D4CEC2]' : 'text-stone-muted'
+                          }`}
+                        >
+                          {pick(place.description)}
+                        </span>
                       </span>
                     </button>
                   ))}

@@ -455,7 +455,205 @@ html[data-theme="dark"] {
 
 .leaflet-container {
   font-family: var(--font-sans) !important;
+  background: #e6dfd0 !important;
   z-index: 1;
+}
+
+/* Luxury Mediterranean Limestone Cartography Grading (Light & Dark Modes) */
+.cs-map-editorial .leaflet-tile-pane {
+  filter: sepia(0.24) saturate(0.46) contrast(0.96) brightness(1.02) hue-rotate(-6deg);
+  transition: filter 260ms ease;
+}
+html[data-theme="dark"] .cs-map-editorial .leaflet-tile-pane {
+  filter: invert(0.92) hue-rotate(155deg) saturate(0.42) sepia(0.18) brightness(0.84) contrast(1.06);
+}
+.cs-map-minimal .leaflet-tile-pane {
+  filter: sepia(0.22) saturate(0.32) contrast(0.98) brightness(1.01);
+}
+html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
+  filter: invert(0.9) hue-rotate(165deg) saturate(0.25) brightness(0.82) contrast(1.08);
+}
+.cs-map-satellite .leaflet-tile-pane {
+  filter: saturate(0.92) contrast(1.04) brightness(0.97);
+}
+
+/* Sculpted Custom Leaflet Markers */
+.cs-leaflet-div-icon {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.cs-pin-hotel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 148px;
+  cursor: pointer;
+}
+
+.cs-pin-hotel-halo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 999px;
+  background: rgba(217, 182, 107, 0.34);
+  animation: cs-map-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.cs-pin-hotel-ring {
+  position: relative;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #18271F;
+  border: 2.5px solid #D9B66B;
+  box-shadow: 0 10px 24px -6px rgba(10, 18, 14, 0.65), 0 0 0 2px rgba(24, 39, 31, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 220ms ease;
+}
+
+.cs-pin-hotel.is-active .cs-pin-hotel-ring,
+.cs-pin-hotel:hover .cs-pin-hotel-ring {
+  transform: scale(1.08);
+  border-color: #F0D693;
+}
+
+.cs-pin-hotel-ring img {
+  width: 26px !important;
+  height: 26px !important;
+  max-width: none !important;
+  object-fit: contain;
+  display: block;
+}
+
+.cs-scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.cs-scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-pin-hotel-tip {
+  width: 0;
+  height: 0;
+  margin-top: -1px;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #D9B66B;
+  filter: drop-shadow(0 3px 4px rgba(10, 18, 14, 0.4));
+}
+
+.cs-pin-hotel-label {
+  margin-top: 3px;
+  padding: 2.5px 8px;
+  background: #18271F;
+  color: #FAF6EE;
+  border: 1px solid rgba(217, 182, 107, 0.72);
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -4px rgba(10, 18, 14, 0.55);
+}
+
+.cs-pin-landmark {
+  width: 30px;
+  height: 30px;
+  margin: 2px;
+  border-radius: 999px;
+  background: #18271F;
+  color: #FAF6EE;
+  border: 1.75px solid #D9B66B;
+  box-shadow: 0 6px 14px -4px rgba(10, 18, 14, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.cs-pin-landmark:hover {
+  transform: scale(1.14);
+  border-color: #F0D693;
+}
+
+.cs-pin-landmark.is-active {
+  background: #D9B66B;
+  color: #0F1914;
+  border-color: #18271F;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 4px rgba(217, 182, 107, 0.35), 0 8px 18px -4px rgba(10, 18, 14, 0.55);
+}
+
+.cs-pin-user {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cs-pin-user-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.32);
+  animation: cs-map-pulse 2s ease-out infinite;
+}
+.cs-pin-user-core {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #2563EB;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.leaflet-tooltip.cs-map-tooltip {
+  background: #18271F;
+  color: #FAF6EE;
+  border: 1px solid rgba(217, 182, 107, 0.65);
+  border-radius: 2px;
+  padding: 4px 9px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: 0 8px 20px -6px rgba(10, 18, 14, 0.55);
+}
+.leaflet-tooltip-top.cs-map-tooltip::before {
+  border-top-color: #18271F;
+}
+
+@keyframes cs-map-pulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
