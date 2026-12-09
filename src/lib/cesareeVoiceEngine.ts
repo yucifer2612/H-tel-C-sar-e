@@ -40,7 +40,7 @@ export interface RealtimeVoiceCallbacks {
   onToolActivity: (label: string | null) => void;
   onUiActions: (actions: Array<{ type: string; path?: string; bookingDraft?: Record<string, any> }>) => void;
   onTurnCommitted: (turn: { userText: string; assistantText: string; artifacts?: any }) => void;
-  onError: (message: string) => void;
+  onError: (message: string, diagCode?: string) => void;
   onRequestBrowserFallback: (prewarmed: {
     conversationId: string;
     speechRate: number;
@@ -87,12 +87,10 @@ const CESAREE_VOICE_TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: 'get_dining_and_events',
     description: 'Retrieve verified Restaurant, Café / Salon de Thé, and Events / Conferences details.',
-    parameters: { type: Type.OBJECT, properties: {} },
   },
   {
     name: 'get_location_and_heritage',
     description: 'Retrieve verified Cherchell coordinates, address, landmarks, and architectural heritage facts.',
-    parameters: { type: Type.OBJECT, properties: {} },
   },
   {
     name: 'get_booking_status',
@@ -306,7 +304,7 @@ export class CesareeRealtimeVoiceController {
 
     if (timedOut) {
       releasePrewarmed(params);
-      this.fail(localizedMessage(this.locale, 'timeout'));
+      this.fail(localizedMessage(this.locale, 'timeout'), 'TOK-TIMEOUT');
       return;
     }
 
@@ -350,7 +348,8 @@ export class CesareeRealtimeVoiceController {
     if (!httpOk || tokenResp.provider !== 'realtime_audio' || !tokenResp.token) {
       console.warn('[cesaree-voice] Live token unavailable:', { httpStatus, code: tokenResp.code });
       releasePrewarmed(params);
-      this.fail(localizedMessage(this.locale, 'unavailable'));
+      const tokCode = tokenResp.code ? `TOK-${String(tokenResp.code)}` : `TOK-${httpStatus || 'ERR'}`;
+      this.fail(localizedMessage(this.locale, 'unavailable'), tokCode);
       return;
     }
 
@@ -429,9 +428,11 @@ export class CesareeRealtimeVoiceController {
 
       let resolveHandshake!: (ok: boolean) => void;
       let settled = false;
-      const settle = (ok: boolean) => {
+      let handshakeDiag = 'WS-CLOSED';
+      const settle = (ok: boolean, diag?: string) => {
         if (settled) return;
         settled = true;
+        if (diag) handshakeDiag = diag;
         if (this.handshakeTimer !== null) {
           window.clearTimeout(this.handshakeTimer);
           this.handshakeTimer = null;
@@ -443,7 +444,7 @@ export class CesareeRealtimeVoiceController {
       });
       this.handshakeTimer = window.setTimeout(() => {
         console.warn('[cesaree-voice] Realtime WebSocket setupComplete timed out.', { apiVersion, model });
-        settle(false);
+        settle(false, 'WS-TIMEOUT');
       }, 12_000);
 
       const sessionPromise = ai.live.connect({
@@ -487,12 +488,13 @@ export class CesareeRealtimeVoiceController {
             });
             if (this.isStale(id)) return;
             if (!settled) {
-              settle(false);
+              settle(false, 'WS-ERR');
               return;
             }
-            this.fail(localizedMessage(this.locale, 'network'));
+            this.fail(localizedMessage(this.locale, 'network'), 'WS-ERR');
           },
           onclose: (ev: any) => {
+            const closeCode = ev?.code ? `WS-${ev.code}` : 'WS-CLOSED';
             console.warn('[cesaree-voice] Realtime socket closed:', {
               apiVersion,
               model,
@@ -501,10 +503,10 @@ export class CesareeRealtimeVoiceController {
             });
             if (this.isStale(id)) return;
             if (!settled) {
-              settle(false);
+              settle(false, closeCode);
               return;
             }
-            this.fail(localizedMessage(this.locale, 'network'));
+            this.fail(localizedMessage(this.locale, 'network'), closeCode);
           },
         },
       });
@@ -525,7 +527,7 @@ export class CesareeRealtimeVoiceController {
       }
 
       if (!liveSession) {
-        this.fail(localizedMessage(this.locale, 'timeout'));
+        this.fail(localizedMessage(this.locale, 'timeout'), handshakeDiag);
         return;
       }
 
@@ -536,7 +538,7 @@ export class CesareeRealtimeVoiceController {
         return;
       }
       if (!ok) {
-        this.fail(localizedMessage(this.locale, 'unavailable'));
+        this.fail(localizedMessage(this.locale, 'unavailable'), handshakeDiag);
         return;
       }
 
@@ -550,7 +552,7 @@ export class CesareeRealtimeVoiceController {
         message: err?.message || String(err),
       });
       if (!this.isStale(id)) {
-        this.fail(localizedMessage(this.locale, 'network'));
+        this.fail(localizedMessage(this.locale, 'network'), 'WS-INIT');
       }
     }
   }
@@ -698,11 +700,11 @@ export class CesareeRealtimeVoiceController {
     this.audioEngine?.setSpeakerMuted(muted);
   }
 
-  private fail(message: string): void {
+  private fail(message: string, diagCode?: string): void {
     this.teardown();
     this.callbacks.onToolActivity(null);
     this.callbacks.onAudioLevel(0);
-    this.callbacks.onError(message);
+    this.callbacks.onError(message, diagCode);
     this.callbacks.onStatusChange('error');
   }
 

@@ -137,6 +137,7 @@ export function CesareeConciergeWidget() {
   const [voiceStatus, setVoiceStatus] = useState<RealtimeVoiceStatus>('idle');
   const [voiceMode, setVoiceMode] = useState<VoiceModeKind>('none');
   const [voiceError, setVoiceError] = useState('');
+  const [voiceDiagCode, setVoiceDiagCode] = useState('');
   const [voiceMuted, setVoiceMuted] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [toolActivity, setToolActivity] = useState<string | null>(null);
@@ -546,6 +547,7 @@ export function CesareeConciergeWidget() {
   const startVoiceListening = async () => {
     stopVoiceHardware();
     setVoiceError('');
+    setVoiceDiagCode('');
     setLiveUserTranscript('');
     setLiveBotTranscript('');
     setToolActivity(null);
@@ -589,7 +591,10 @@ export function CesareeConciergeWidget() {
               : []),
           ]);
         },
-        onError: (msg) => setVoiceError(msg),
+        onError: (msg, diagCode) => {
+          setVoiceError(msg);
+          setVoiceDiagCode(diagCode || '');
+        },
         onRequestBrowserFallback: ({ prewarmedMicPromise: mic }) => {
           void startBrowserSpeechSession(mic);
         },
@@ -1143,15 +1148,22 @@ export function CesareeConciergeWidget() {
                       </div>
                     )}
                     {voiceError && (
-                      <div className="p-3 border border-crimson/40 bg-crimson/5 text-xs text-crimson space-y-2">
+                      <div className="p-3 border border-crimson/40 bg-crimson/5 text-xs text-crimson space-y-1.5">
                         <p>{voiceError}</p>
-                        <button
-                          type="button"
-                          onClick={() => void startVoiceListening()}
-                          className="underline font-medium cursor-pointer"
-                        >
-                          {t.concierge.voiceRetry}
-                        </button>
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => void startVoiceListening()}
+                            className="underline font-medium cursor-pointer"
+                          >
+                            {t.concierge.voiceRetry}
+                          </button>
+                          {voiceDiagCode && (
+                            <span className="text-[10px] font-mono tabular-nums opacity-70">
+                              {voiceDiagCode}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
