@@ -21,6 +21,12 @@ import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { useRouter } from '../context/RouterContext';
 import { useSiteControl } from '../context/SiteControlContext';
+import { createSafeAudioContext, requestMicrophoneStream } from '../lib/cesareeAudioEngine';
+import type {
+  CesareeRealtimeVoiceController,
+  RealtimeVoiceStatus,
+  VoiceModeKind,
+} from '../lib/cesareeVoiceEngine';
 import type { Locale } from '../types/hotel';
 
 interface ChatArtifacts {
@@ -127,17 +133,20 @@ export function CesareeConciergeWidget() {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Voice Concierge State
-  const [voiceStatus, setVoiceStatus] = useState<
-    'idle' | 'requesting' | 'listening' | 'processing' | 'speaking' | 'error'
-  >('idle');
+  // Voice Concierge State (realtime bidirectional audio with browser Web Speech fallback)
+  const [voiceStatus, setVoiceStatus] = useState<RealtimeVoiceStatus>('idle');
+  const [voiceMode, setVoiceMode] = useState<VoiceModeKind>('none');
   const [voiceError, setVoiceError] = useState('');
   const [voiceMuted, setVoiceMuted] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
+  const [toolActivity, setToolActivity] = useState<string | null>(null);
   const [liveUserTranscript, setLiveUserTranscript] = useState('');
   const [liveBotTranscript, setLiveBotTranscript] = useState('');
   const [audioLevel, setAudioLevel] = useState(0);
+  const voiceControllerRef = useRef<CesareeRealtimeVoiceController | null>(null);
   const recognitionRef = useRef<any>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
+  const meterCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number | null>(null);
 
   // Reception Handover State
@@ -198,7 +207,7 @@ export function CesareeConciergeWidget() {
     };
   }, [conciergeOpen, setConciergeOpen]);
 
-  const stopVoiceHardware = useCallback(() => {
+  const stopBrowserSpeechHardware = useCallback(() => {
     try {
       recognitionRef.current?.stop();
     } catch {
@@ -209,11 +218,14 @@ export function CesareeConciergeWidget() {
       micStreamRef.current.getTracks().forEach((tr) => tr.stop());
       micStreamRef.current = null;
     }
+    if (meterCtxRef.current) {
+      void meterCtxRef.current.close().catch(() => {});
+      meterCtxRef.current = null;
+    }
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
-    setAudioLevel(0);
     try {
       window.speechSynthesis?.cancel();
     } catch {
@@ -221,13 +233,33 @@ export function CesareeConciergeWidget() {
     }
   }, []);
 
+  const stopVoiceHardware = useCallback(() => {
+    voiceControllerRef.current?.stop();
+    stopBrowserSpeechHardware();
+    setMicMuted(false);
+    setToolActivity(null);
+    setAudioLevel(0);
+  }, [stopBrowserSpeechHardware]);
+
   useEffect(() => {
     if (!conciergeOpen) {
       stopVoiceHardware();
       setVoiceStatus('idle');
+      setVoiceMode('none');
     }
     return () => stopVoiceHardware();
   }, [conciergeOpen, stopVoiceHardware]);
+
+  useEffect(() => {
+    voiceControllerRef.current?.setSpeakerMuted(voiceMuted);
+    if (voiceMuted) {
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }, [voiceMuted]);
 
   const sendMessage = useCallback(
     async (
@@ -383,117 +415,206 @@ export function CesareeConciergeWidget() {
     [locale, voiceMuted, aiConfig?.speechRate]
   );
 
-  const startVoiceListening = async () => {
-    setVoiceError('');
-    setLiveUserTranscript('');
-    setLiveBotTranscript('');
+  const startBrowserSpeechSession = useCallback(
+    async (prewarmedMicPromise?: Promise<MediaStream> | null) => {
+      const releaseMic = () => {
+        if (prewarmedMicPromise) {
+          void prewarmedMicPromise.then(
+            (s) => s.getTracks().forEach((tr) => tr.stop()),
+            () => {}
+          );
+        }
+      };
 
-    const SpeechRec =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRec =
+        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
-    if (!SpeechRec) {
-      setVoiceStatus('error');
-      setVoiceError(t.concierge.voiceUnsupported);
-      return;
-    }
-
-    setVoiceStatus('requesting');
-
-    // Verify backend live-token readiness + request real microphone permission & visualizer
-    try {
-      await fetch('/api/live-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ locale, conversationId }),
-      }).catch(() => null);
-
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      micStreamRef.current = stream;
-
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        source.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        const tick = () => {
-          analyser.getByteTimeDomainData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) {
-            const v = (data[i] - 128) / 128;
-            sum += v * v;
-          }
-          setAudioLevel(Math.min(1, Math.sqrt(sum / data.length) * 4));
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        rafRef.current = requestAnimationFrame(tick);
-      }
-    } catch {
-      setVoiceStatus('error');
-      setVoiceError(t.concierge.voicePermissionDenied);
-      return;
-    }
-
-    const rec = new SpeechRec();
-    rec.lang = speechLangCode(locale);
-    rec.interimResults = true;
-    rec.continuous = false;
-
-    let finalSpoken = '';
-    rec.onstart = () => setVoiceStatus('listening');
-    rec.onresult = (ev: any) => {
-      let interim = '';
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const transcript = ev.results[i][0]?.transcript || '';
-        if (ev.results[i].isFinal) finalSpoken += transcript;
-        else interim += transcript;
-      }
-      setLiveUserTranscript((finalSpoken + interim).trim());
-    };
-    rec.onerror = (ev: any) => {
-      stopVoiceHardware();
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-        setVoiceError(t.concierge.voicePermissionDenied);
-      } else {
-        setVoiceError(t.concierge.voiceRetry);
-      }
-      setVoiceStatus('error');
-    };
-    rec.onend = async () => {
-      if (micStreamRef.current) {
-        micStreamRef.current.getTracks().forEach((tr) => tr.stop());
-        micStreamRef.current = null;
-      }
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      setAudioLevel(0);
-
-      const spoken = finalSpoken.trim();
-      if (!spoken) {
-        setVoiceStatus('idle');
+      if (!SpeechRec) {
+        releaseMic();
+        setVoiceStatus('error');
+        setVoiceError(t.concierge.voiceUnsupported);
         return;
       }
 
-      setVoiceStatus('processing');
-      const reply = await sendMessage(spoken, 'voice');
-      if (reply) {
-        speakText(reply);
-      } else {
-        setVoiceStatus('idle');
-      }
-    };
+      setVoiceStatus('requesting');
+      try {
+        const stream = await (prewarmedMicPromise ?? requestMicrophoneStream());
+        micStreamRef.current = stream;
 
-    recognitionRef.current = rec;
+        const ctx = createSafeAudioContext();
+        if (ctx) {
+          meterCtxRef.current = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            setAudioLevel(Math.min(1, Math.sqrt(sum / data.length) * 4));
+            rafRef.current = requestAnimationFrame(tick);
+          };
+          rafRef.current = requestAnimationFrame(tick);
+        }
+      } catch {
+        setVoiceStatus('error');
+        setVoiceError(t.concierge.voicePermissionDenied);
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = speechLangCode(locale);
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      let finalSpoken = '';
+      rec.onstart = () => setVoiceStatus('listening');
+      rec.onresult = (ev: any) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const transcript = ev.results[i][0]?.transcript || '';
+          if (ev.results[i].isFinal) finalSpoken += transcript;
+          else interim += transcript;
+        }
+        setLiveUserTranscript((finalSpoken + interim).trim());
+      };
+      rec.onerror = (ev: any) => {
+        stopBrowserSpeechHardware();
+        setAudioLevel(0);
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          setVoiceError(t.concierge.voicePermissionDenied);
+        } else {
+          setVoiceError(t.concierge.voiceRetry);
+        }
+        setVoiceStatus('error');
+      };
+      rec.onend = async () => {
+        if (micStreamRef.current) {
+          micStreamRef.current.getTracks().forEach((tr) => tr.stop());
+          micStreamRef.current = null;
+        }
+        if (meterCtxRef.current) {
+          void meterCtxRef.current.close().catch(() => {});
+          meterCtxRef.current = null;
+        }
+        if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        setAudioLevel(0);
+
+        const spoken = finalSpoken.trim();
+        if (!spoken) {
+          setVoiceStatus('idle');
+          return;
+        }
+
+        setVoiceStatus('processing');
+        const reply = await sendMessage(spoken, 'voice');
+        if (reply) {
+          speakText(reply);
+        } else {
+          setVoiceStatus('idle');
+        }
+      };
+
+      recognitionRef.current = rec;
+      try {
+        rec.start();
+      } catch {
+        stopBrowserSpeechHardware();
+        setVoiceStatus('error');
+        setVoiceError(t.concierge.voiceUnsupported);
+      }
+    },
+    [
+      locale,
+      sendMessage,
+      speakText,
+      stopBrowserSpeechHardware,
+      t.concierge.voicePermissionDenied,
+      t.concierge.voiceRetry,
+      t.concierge.voiceUnsupported,
+    ]
+  );
+
+  const startVoiceListening = async () => {
+    stopVoiceHardware();
+    setVoiceError('');
+    setLiveUserTranscript('');
+    setLiveBotTranscript('');
+    setToolActivity(null);
+    setMicMuted(false);
+    setVoiceMode('none');
+    setVoiceStatus('connecting');
+
+    // Pre-warm mic stream and AudioContexts synchronously inside the tap handler
+    // so mobile Chrome and iOS Safari keep transient user activation across async setup.
+    const prewarmedMicPromise = requestMicrophoneStream();
+    void prewarmedMicPromise.catch(() => {});
+    const prewarmedInputCtx = createSafeAudioContext();
+    const prewarmedOutputCtx = createSafeAudioContext(24000);
+
     try {
-      rec.start();
-    } catch {
-      stopVoiceHardware();
-      setVoiceStatus('error');
-      setVoiceError(t.concierge.voiceUnsupported);
+      const { CesareeRealtimeVoiceController } = await import('../lib/cesareeVoiceEngine');
+      const controller = new CesareeRealtimeVoiceController({
+        onStatusChange: (status) => setVoiceStatus(status),
+        onModeResolved: (mode) => setVoiceMode(mode),
+        onConversationId: (id) => setConversationId(id),
+        onAudioLevel: (level) => setAudioLevel(level),
+        onUserTranscript: (text) => setLiveUserTranscript(text),
+        onBotTranscript: (text) => setLiveBotTranscript(text),
+        onToolActivity: (label) => setToolActivity(label),
+        onUiActions: (actions) => {
+          for (const act of actions) {
+            if (act.type === 'prepare_booking' && act.bookingDraft) {
+              patchBookingDraft(act.bookingDraft);
+            } else if (act.type === 'navigate' && typeof act.path === 'string') {
+              navigate(act.path);
+            }
+          }
+        },
+        onTurnCommitted: ({ userText, assistantText, artifacts }) => {
+          const ts = Date.now();
+          setMessages((prev) => [
+            ...prev,
+            ...(userText ? [{ id: `vu-${ts}`, role: 'user' as const, content: userText, modality: 'voice' as const }] : []),
+            ...(assistantText
+              ? [{ id: `va-${ts + 1}`, role: 'assistant' as const, content: assistantText, artifacts, modality: 'voice' as const }]
+              : []),
+          ]);
+        },
+        onError: (msg) => setVoiceError(msg),
+        onRequestBrowserFallback: ({ prewarmedMicPromise: mic }) => {
+          void startBrowserSpeechSession(mic);
+        },
+      });
+      voiceControllerRef.current = controller;
+
+      await controller.start({
+        locale,
+        conversationId,
+        pathname,
+        history: messages.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+        speakerMuted: voiceMuted,
+        prewarmedMicPromise,
+        prewarmedInputCtx,
+        prewarmedOutputCtx,
+      });
+    } catch (err) {
+      console.warn('[cesaree-voice] Unable to load realtime voice module:', err);
+      if (prewarmedInputCtx && prewarmedInputCtx.state !== 'closed') {
+        void prewarmedInputCtx.close().catch(() => {});
+      }
+      if (prewarmedOutputCtx && prewarmedOutputCtx.state !== 'closed') {
+        void prewarmedOutputCtx.close().catch(() => {});
+      }
+      void startBrowserSpeechSession(prewarmedMicPromise);
     }
   };
 
@@ -534,10 +655,48 @@ export function CesareeConciergeWidget() {
   ];
 
   const uiStrings = {
-    fr: { reset: 'Réinitialiser', close: 'Fermer', muted: 'Son coupé', voiceOn: 'Voix activée', shortName: 'Concierge' },
-    en: { reset: 'Reset conversation', close: 'Close', muted: 'Muted', voiceOn: 'Voice active', shortName: 'Concierge' },
-    ar: { reset: 'إعادة المحادثة', close: 'إغلاق', muted: 'الصوت مكتوم', voiceOn: 'الصوت مفعّل', shortName: 'الكونسيرج' },
+    fr: {
+      reset: 'Réinitialiser',
+      close: 'Fermer',
+      muted: 'Son coupé',
+      voiceOn: 'Voix activée',
+      micOff: 'Micro coupé',
+      connecting: 'Connexion audio en direct…',
+      liveBadge: 'Audio en direct',
+      standardBadge: 'Mode vocal standard',
+      shortName: 'Concierge',
+    },
+    en: {
+      reset: 'Reset conversation',
+      close: 'Close',
+      muted: 'Muted',
+      voiceOn: 'Voice active',
+      micOff: 'Mic muted',
+      connecting: 'Connecting live audio…',
+      liveBadge: 'Live audio',
+      standardBadge: 'Standard voice',
+      shortName: 'Concierge',
+    },
+    ar: {
+      reset: 'إعادة المحادثة',
+      close: 'إغلاق',
+      muted: 'الصوت مكتوم',
+      voiceOn: 'الصوت مفعّل',
+      micOff: 'الميكروفون مكتوم',
+      connecting: 'جاري الاتصال الصوتي المباشر…',
+      liveBadge: 'صوت مباشر',
+      standardBadge: 'الوضع الصوتي القياسي',
+      shortName: 'الكونسيرج',
+    },
   }[locale];
+
+  const isVoiceSessionActive =
+    voiceStatus === 'connecting' ||
+    voiceStatus === 'requesting' ||
+    voiceStatus === 'listening' ||
+    voiceStatus === 'processing' ||
+    voiceStatus === 'speaking' ||
+    voiceStatus === 'muted';
 
   // On mobile (< lg), hide floating launcher whenever the fixed bottom bar, mobile menu, or booking flow is active
   // (on /booking, a dedicated in-flow Concierge button sits cleanly in the booking header so calendar & form fields stay 100% unobstructed).
@@ -892,15 +1051,28 @@ export function CesareeConciergeWidget() {
               {activeTab === 'voice' && (
                 <div className="flex-1 min-h-0 p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 flex flex-col justify-between items-center text-center overflow-y-auto overscroll-contain">
                   <div className="space-y-1.5">
-                    <h3 className="font-serif text-lg text-iron-ink">{t.concierge.voiceTitle}</h3>
+                    <div className="flex items-center justify-center gap-2">
+                      <h3 className="font-serif text-lg text-iron-ink">{t.concierge.voiceTitle}</h3>
+                      {isVoiceSessionActive && voiceMode !== 'none' && (
+                        <span className="px-2 py-0.5 text-[10px] font-medium tracking-wide border border-brass/45 bg-brass/10 text-brass rounded-full">
+                          {voiceMode === 'realtime_audio' ? uiStrings.liveBadge : uiStrings.standardBadge}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-stone-muted max-w-xs leading-relaxed">
-                      {voiceStatus === 'listening'
-                        ? t.concierge.voiceListening
-                        : voiceStatus === 'processing'
-                          ? t.concierge.voiceProcessing
-                          : voiceStatus === 'speaking'
-                            ? t.concierge.voiceSpeaking
-                            : t.concierge.subtitle}
+                      {toolActivity
+                        ? toolActivity
+                        : voiceStatus === 'connecting' || voiceStatus === 'requesting'
+                          ? uiStrings.connecting
+                          : voiceStatus === 'muted'
+                            ? uiStrings.micOff
+                            : voiceStatus === 'listening'
+                              ? t.concierge.voiceListening
+                              : voiceStatus === 'processing'
+                                ? t.concierge.voiceProcessing
+                                : voiceStatus === 'speaking'
+                                  ? t.concierge.voiceSpeaking
+                                  : t.concierge.subtitle}
                     </p>
                   </div>
 
@@ -916,17 +1088,23 @@ export function CesareeConciergeWidget() {
                           ? 'border-crimson bg-crimson/10'
                           : voiceStatus === 'speaking'
                             ? 'border-brass bg-brass/15'
-                            : 'border-hairline-strong bg-stone-canvas'
+                            : voiceStatus === 'muted'
+                              ? 'border-hairline-strong bg-stone-canvas opacity-80'
+                              : 'border-hairline-strong bg-stone-canvas'
                       }`}
                     >
                       <button
                         type="button"
                         data-testid="concierge-mic-btn"
-                        aria-label={voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
+                        aria-label={isVoiceSessionActive ? t.concierge.voiceStop : t.concierge.voiceStart}
                         onClick={() => {
-                          if (voiceStatus === 'listening' || voiceStatus === 'speaking') {
+                          if (voiceMode === 'realtime_audio' && (voiceStatus === 'listening' || voiceStatus === 'speaking' || voiceStatus === 'muted')) {
+                            const nextMuted = voiceControllerRef.current?.toggleMicMuted() ?? false;
+                            setMicMuted(nextMuted);
+                          } else if (isVoiceSessionActive) {
                             stopVoiceHardware();
                             setVoiceStatus('idle');
+                            setVoiceMode('none');
                           } else {
                             void startVoiceListening();
                           }
@@ -934,13 +1112,17 @@ export function CesareeConciergeWidget() {
                         className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors ${
                           voiceStatus === 'listening'
                             ? 'bg-crimson text-[#F6F0E6]'
-                            : 'bg-[#1B140E] text-[#DAB45F] hover:bg-[#110C08]'
+                            : voiceStatus === 'muted'
+                              ? 'bg-stone-700 text-[#F6F0E6]'
+                              : 'bg-[#1B140E] text-[#DAB45F] hover:bg-[#110C08]'
                         }`}
                       >
-                        {voiceStatus === 'listening' ? (
+                        {voiceStatus === 'muted' || (voiceStatus === 'listening' && voiceMode !== 'realtime_audio') ? (
                           <MicOff className="w-7 h-7" aria-hidden="true" />
-                        ) : voiceStatus === 'processing' ? (
+                        ) : voiceStatus === 'processing' || voiceStatus === 'connecting' || voiceStatus === 'requesting' ? (
                           <Loader2 className="w-7 h-7 animate-spin" aria-hidden="true" />
+                        ) : micMuted ? (
+                          <MicOff className="w-7 h-7" aria-hidden="true" />
                         ) : (
                           <Mic className="w-7 h-7" aria-hidden="true" />
                         )}
@@ -987,13 +1169,13 @@ export function CesareeConciergeWidget() {
                     <button
                       type="button"
                       onClick={() =>
-                        voiceStatus === 'listening'
-                          ? (stopVoiceHardware(), setVoiceStatus('idle'))
+                        isVoiceSessionActive
+                          ? (stopVoiceHardware(), setVoiceStatus('idle'), setVoiceMode('none'))
                           : void startVoiceListening()
                       }
                       className="cs-btn-primary py-2.5 px-4 text-xs min-h-[42px]"
                     >
-                      {voiceStatus === 'listening' ? t.concierge.voiceStop : t.concierge.voiceStart}
+                      {isVoiceSessionActive ? t.concierge.voiceStop : t.concierge.voiceStart}
                     </button>
                   </div>
                 </div>

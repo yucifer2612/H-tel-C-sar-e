@@ -1769,12 +1769,12 @@ async function saveAiSettings(patch, exec = getDb()) {
 function getAiEngineHealth() {
   const clean = (v) => String(v || "").trim().replace(/^["']|["']$/g, "").trim();
   const deepseekKey = clean(process.env.DEEPSEEK_API_KEY);
-  const geminiKey = clean(process.env.GEMINI_API_KEY);
+  const geminiKey = clean(process.env.GEMINI_API_KEY) || clean(process.env.GOOGLE_API_KEY);
   return {
     deepseekConfigured: deepseekKey.length > 8 && !deepseekKey.includes("REPLACE_WITH"),
     deepseekModel: clean(process.env.DEEPSEEK_MODEL) || "deepseek-chat",
     geminiLiveConfigured: geminiKey.length > 8 && !geminiKey.includes("REPLACE_WITH"),
-    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || "gemini-2.0-flash-live-001",
+    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || "gemini-4-live",
     geminiLiveApiVersion: clean(process.env.GEMINI_LIVE_API_VERSION) || "v1alpha"
   };
 }
@@ -1923,6 +1923,15 @@ async function recordAiInteraction(input) {
       hadErrorInt
     );
   }
+}
+async function linkAiHandoverSubmission(conversationId, ticketId) {
+  if (!conversationId || !ticketId) return;
+  const db = getDb();
+  await db.prepare(
+    `UPDATE ai_conversations
+       SET handover_requested = 1, handover_ticket_id = ?, updated_at = datetime('now')
+       WHERE id = ?`
+  ).run(ticketId, conversationId);
 }
 
 // src/data/hotelData.ts
@@ -6284,8 +6293,51 @@ aiRouter.post("/voice-log", async (req, res) => {
 // server/routes/conciergeLive.ts
 import { GoogleGenAI } from "@google/genai";
 var conciergeLiveRouter = createAsyncRouter();
+var tokenHits = /* @__PURE__ */ new Map();
+var toolHits = /* @__PURE__ */ new Map();
+var handoverHits = /* @__PURE__ */ new Map();
+var ALLOWED_VOICE_TOOLS = /* @__PURE__ */ new Set([
+  "search_accommodations",
+  "check_availability_and_quote",
+  "get_dining_and_events",
+  "get_location_and_heritage",
+  "get_booking_status",
+  "navigate_site",
+  "request_human_assistance"
+]);
+function cleanEnv(raw) {
+  return String(raw || "").trim().replace(/^["']|["']$/g, "").trim();
+}
+function getClientIp2(req) {
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff.trim()) {
+    return xff.split(",")[0].trim();
+  }
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
+function checkBucket(store, ip, maxHits, windowMs) {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  if (store.size > 2e3) {
+    for (const [k, list] of store.entries()) {
+      const valid = list.filter((ts) => ts > cutoff);
+      if (valid.length === 0) store.delete(k);
+      else store.set(k, valid);
+    }
+  }
+  const recent = (store.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= maxHits) {
+    const retryAfterSeconds = Math.max(2, Math.ceil((recent[0] + windowMs - now) / 1e3));
+    store.set(ip, recent);
+    return { allowed: false, retryAfterSeconds };
+  }
+  recent.push(now);
+  store.set(ip, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
 conciergeLiveRouter.post("/live-token", async (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
   const aiSettings = await getAiSettings();
   if (!aiSettings.enabled || !aiSettings.voiceEnabled) {
     res.status(503).json({
@@ -6296,8 +6348,7 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
   }
   const locale = req.body?.locale === "ar" || req.body?.locale === "en" ? req.body.locale : "fr";
   const conversationId = typeof req.body?.conversationId === "string" && /^cs_ai_[a-zA-Z0-9_-]{8,48}$/.test(req.body.conversationId) ? req.body.conversationId : generateAiConversationId();
-  const apiKey = String(process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "").trim();
-  if (aiSettings.voiceProvider === "browser_speech" || !apiKey || apiKey.length < 10) {
+  if (aiSettings.voiceProvider === "browser_speech") {
     res.json({
       provider: "browser_speech",
       conversationId,
@@ -6306,8 +6357,40 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
     });
     return;
   }
-  const apiVersion = String(process.env.GEMINI_LIVE_API_VERSION || "v1alpha").trim();
-  const liveModel = String(process.env.GEMINI_LIVE_MODEL || "gemini-2.0-flash-live-001").trim();
+  const ip = getClientIp2(req);
+  const limit = checkBucket(tokenHits, ip, 15, 60 * 60 * 1e3);
+  if (!limit.allowed) {
+    res.setHeader("Retry-After", String(limit.retryAfterSeconds));
+    res.status(429).json({
+      error: "Trop de sessions vocales demand\xE9es. Veuillez patienter avant de r\xE9essayer.",
+      code: "RATE_LIMITED",
+      retryAfterSeconds: limit.retryAfterSeconds
+    });
+    return;
+  }
+  const apiKey = cleanEnv(process.env.GEMINI_API_KEY) || cleanEnv(process.env.GOOGLE_API_KEY);
+  const strictRealtime = aiSettings.voiceProvider === "gemini_live";
+  if (!apiKey || apiKey.length < 10 || apiKey.includes("REPLACE_WITH")) {
+    console.warn("[cesaree-voice /api/live-token] GEMINI_API_KEY is not configured in server environment.");
+    if (strictRealtime) {
+      res.status(503).json({
+        error: "La conciergerie vocale en direct n\u2019est pas encore configur\xE9e sur ce serveur.",
+        code: "MISSING_API_KEY",
+        conversationId
+      });
+      return;
+    }
+    res.json({
+      provider: "browser_speech",
+      fallbackReason: "MISSING_API_KEY",
+      conversationId,
+      speechRate: aiSettings.speechRate,
+      voiceLanguages: aiSettings.voiceLanguages
+    });
+    return;
+  }
+  const apiVersion = cleanEnv(process.env.GEMINI_LIVE_API_VERSION) || "v1alpha";
+  const liveModel = cleanEnv(process.env.GEMINI_LIVE_MODEL) || "gemini-4-live";
   const expireTime = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
   const newSessionExpireTime = new Date(Date.now() + 60 * 1e3).toISOString();
   try {
@@ -6316,8 +6399,18 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
       config: { uses: 1, expireTime, newSessionExpireTime }
     });
     if (!authToken?.name) {
+      console.warn("[cesaree-voice /api/live-token] Empty ephemeral token returned.", { apiVersion, liveModel });
+      if (strictRealtime) {
+        res.status(502).json({
+          error: "Impossible d\u2019initialiser la session audio en direct.",
+          code: "TOKEN_EMPTY",
+          conversationId
+        });
+        return;
+      }
       res.json({
         provider: "browser_speech",
+        fallbackReason: "TOKEN_EMPTY",
         conversationId,
         speechRate: aiSettings.speechRate,
         voiceLanguages: aiSettings.voiceLanguages
@@ -6325,12 +6418,22 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
       return;
     }
     const liveKnowledge = await buildLiveHotelKnowledgeContext(locale);
+    const recentSummary = Array.isArray(req.body?.history) ? req.body.history.slice(-6).filter((m) => m && typeof m.content === "string" && m.content.trim()).map((m) => `${m.role === "assistant" ? "Concierge" : "Visiteur"}: ${m.content.trim().slice(0, 240)}`).join("\n") : "";
+    const pathname = typeof req.body?.pathname === "string" && req.body.pathname.startsWith("/") ? req.body.pathname.slice(0, 80) : "/";
+    const preferredLangNote = locale === "ar" ? "Langue actuelle du site : arabe (r\xE9pondez naturellement en arabe ou en darja alg\xE9rienne, et adaptez-vous si le visiteur change de langue)." : locale === "en" ? "Current site language: English (respond naturally in English, and seamlessly switch if the guest speaks French or Arabic)." : "Langue actuelle du site : fran\xE7ais (r\xE9pondez naturellement en fran\xE7ais, et passez en arabe, darja ou anglais si le visiteur change de langue).";
     const systemInstruction = [
-      "Vous \xEAtes la Conciergerie Vocale de l\u2019H\xF4tel C\xE9sar\xE9e \xE0 Cherchell, Alg\xE9rie (Histoire et Culture).",
-      "Parlez avec \xE9l\xE9gance, calme et concision en fran\xE7ais, arabe ou anglais selon le visiteur.",
-      "Ne citez que des informations v\xE9rifi\xE9es issues du contexte ci-dessous.",
+      "Vous \xEAtes la Conciergerie Vocale de l\u2019H\xF4tel C\xE9sar\xE9e \xE0 Cherchell, Alg\xE9rie (devise officielle : \xAB Histoire et Culture \xBB).",
+      "Parlez avec \xE9l\xE9gance, chaleur, calme et concision (2 \xE0 3 phrases fluides par r\xE9ponse, sans markdown ni listes r\xE9cit\xE9es m\xE9caniquement).",
+      "Ne mentionnez jamais de fournisseur d\u2019intelligence artificielle tiers.",
+      preferredLangNote,
+      `Page actuellement consult\xE9e par le visiteur : ${pathname}`,
+      "Utilisez les outils disponibles pour v\xE9rifier les disponibilit\xE9s en direct (`check_availability_and_quote`), pr\xE9senter les chambres (`search_accommodations`), consulter le restaurant/les \xE9v\xE9nements (`get_dining_and_events`), localiser Cherchell (`get_location_and_heritage`), v\xE9rifier un dossier (`get_booking_status`), guider le visiteur vers une page (`navigate_site`), ou alerter la r\xE9ception (`request_human_assistance`).",
+      "Ne citez que des informations v\xE9rifi\xE9es issues du contexte ou des r\xE9ponses d\u2019outils. N\u2019inventez jamais de tarifs, horaires, capacit\xE9s ou distances.",
+      recentSummary ? `HISTORIQUE R\xC9CENT (\xE0 poursuivre naturellement) :
+${recentSummary}` : "",
+      "--- DONN\xC9ES V\xC9RIFI\xC9ES EN DIRECT (H\xD4TEL C\xC9SAR\xC9E) ---",
       liveKnowledge
-    ].join("\n\n");
+    ].filter(Boolean).join("\n\n");
     res.json({
       provider: "realtime_audio",
       token: authToken.name,
@@ -6344,14 +6447,86 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
       systemInstruction
     });
   } catch (err) {
-    console.warn("[cesaree-voice] Realtime token unavailable, using browser speech mode:", err?.message || err);
+    const status = Number(err?.status || err?.code || 0);
+    const reasonCode = status === 401 || status === 403 ? "TOKEN_AUTH_FAILED" : "TOKEN_CREATE_FAILED";
+    console.warn("[cesaree-voice /api/live-token] Realtime token error:", {
+      apiVersion,
+      liveModel,
+      status: status || "unknown",
+      code: reasonCode,
+      message: err?.message || String(err)
+    });
+    if (strictRealtime) {
+      res.status(503).json({
+        error: "Impossible de d\xE9marrer la session vocale en direct actuellement. Veuillez r\xE9essayer ou utiliser le chat.",
+        code: reasonCode,
+        conversationId
+      });
+      return;
+    }
     res.json({
       provider: "browser_speech",
+      fallbackReason: reasonCode,
       conversationId,
       speechRate: aiSettings.speechRate,
       voiceLanguages: aiSettings.voiceLanguages
     });
   }
+});
+conciergeLiveRouter.post("/concierge/tool", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  const aiSettings = await getAiSettings();
+  if (!aiSettings.enabled || !aiSettings.voiceEnabled) {
+    res.status(503).json({ ok: false, error: "Conciergerie vocale indisponible." });
+    return;
+  }
+  const name = String(req.body?.name || "").trim();
+  if (!ALLOWED_VOICE_TOOLS.has(name)) {
+    res.status(400).json({ ok: false, error: "Outil non autoris\xE9." });
+    return;
+  }
+  const ip = getClientIp2(req);
+  const limit = checkBucket(toolHits, ip, 30, 6e4);
+  if (!limit.allowed) {
+    res.setHeader("Retry-After", String(limit.retryAfterSeconds));
+    res.status(429).json({ ok: false, error: "Trop de requ\xEAtes. Veuillez patienter un instant." });
+    return;
+  }
+  const locale = req.body?.locale === "ar" || req.body?.locale === "en" ? req.body.locale : "fr";
+  const conversationId = typeof req.body?.conversationId === "string" && /^cs_ai_[a-zA-Z0-9_-]{8,48}$/.test(req.body.conversationId) ? req.body.conversationId : generateAiConversationId();
+  const args = req.body?.args && typeof req.body.args === "object" ? req.body.args : {};
+  if (name === "request_human_assistance") {
+    const hLimit = checkBucket(handoverHits, ip, 6, 15 * 6e4);
+    if (!hLimit.allowed) {
+      res.setHeader("Retry-After", String(hLimit.retryAfterSeconds));
+      res.status(429).json({ ok: false, error: "Trop de demandes envoy\xE9es \xE0 la r\xE9ception." });
+      return;
+    }
+    const created = await createConciergeHandoverTicket({
+      conversationId,
+      guestName: String(args.guestName || "Visiteur vocal"),
+      email: String(args.email || ""),
+      phone: String(args.phone || ""),
+      topic: String(args.topic || "Demande vocale"),
+      details: String(args.details || ""),
+      urgency: "Normal",
+      source: "Voice Concierge",
+      ip
+    });
+    if (created.ok && created.ticketId) {
+      await linkAiHandoverSubmission(conversationId, created.ticketId);
+    }
+    res.json({ ok: created.ok, result: created });
+    return;
+  }
+  const artifacts = createEmptyArtifacts();
+  const result = await executeCesareeTool(name, args, {
+    locale,
+    conversationId,
+    artifacts,
+    ip
+  });
+  res.json({ ok: true, result, artifacts });
 });
 
 // server/routes/aiAdmin.ts

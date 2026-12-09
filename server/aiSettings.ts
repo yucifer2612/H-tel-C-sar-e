@@ -266,13 +266,13 @@ export async function saveAiSettings(
 export function getAiEngineHealth(): AiEngineHealth {
   const clean = (v?: string) => String(v || '').trim().replace(/^["']|["']$/g, '').trim();
   const deepseekKey = clean(process.env.DEEPSEEK_API_KEY);
-  const geminiKey = clean(process.env.GEMINI_API_KEY);
+  const geminiKey = clean(process.env.GEMINI_API_KEY) || clean(process.env.GOOGLE_API_KEY);
 
   return {
     deepseekConfigured: deepseekKey.length > 8 && !deepseekKey.includes('REPLACE_WITH'),
     deepseekModel: clean(process.env.DEEPSEEK_MODEL) || 'deepseek-chat',
     geminiLiveConfigured: geminiKey.length > 8 && !geminiKey.includes('REPLACE_WITH'),
-    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || 'gemini-2.0-flash-live-001',
+    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || 'gemini-4-live',
     geminiLiveApiVersion: clean(process.env.GEMINI_LIVE_API_VERSION) || 'v1alpha',
   };
 }

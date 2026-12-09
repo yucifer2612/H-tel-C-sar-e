@@ -1,8 +1,8 @@
 /**
- * Hôtel Chenoua — Real-Time 16kHz PCM Microphone Capture Processor
+ * Hôtel Césarée — Real-Time 16kHz PCM Microphone Capture Processor
  * Converts browser Float32 mic frames into 16-bit signed PCM chunks + RMS meter levels.
  */
-class ChenouaPcmCaptureProcessor extends AudioWorkletProcessor {
+class CesareePcmCaptureProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this._buffer = [];
@@ -31,7 +31,7 @@ class ChenouaPcmCaptureProcessor extends AudioWorkletProcessor {
         this._buffer.push(clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff);
       }
     } else {
-      // Exact phase-accumulator downsampler: zero drift at 48kHz, 44.1kHz, or 32kHz Android/iOS hardware rates
+      // Exact phase-accumulator downsampler: zero drift at 48kHz, 44.1kHz, or 32kHz hardware rates
       let pos = this._phase;
       while (pos < channel.length) {
         const start = Math.floor(pos);
@@ -61,4 +61,4 @@ class ChenouaPcmCaptureProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('chenoua-pcm-capture', ChenouaPcmCaptureProcessor);
+registerProcessor('cesaree-pcm-capture', CesareePcmCaptureProcessor);

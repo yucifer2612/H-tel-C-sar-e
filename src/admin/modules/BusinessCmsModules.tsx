@@ -951,14 +951,20 @@ export function AiConciergeAdminModule() {
           <p className="font-serif text-2xl mt-1 tabular-nums">{overview.metrics.openHandovers}</p>
         </div>
         <div className="p-4 border border-[#1F1812]/[0.08] bg-white">
-          <p className="text-stone-500">Mode moteur IA</p>
-          <p className="font-medium text-sm mt-2 text-[#221912]">
-            {overview.health.deepseekConfigured ? 'Cloud LLM + Live DB' : 'Live DB Grounded Fallback'}
+          <p className="text-stone-500">Moteur texte &amp; vocal</p>
+          <p className="font-medium text-xs mt-1.5 text-[#1F1812] truncate">
+            Texte : {overview.health.deepseekConfigured ? `DeepSeek (${overview.health.deepseekModel})` : 'Fallback DB'}
+          </p>
+          <p className="font-medium text-xs mt-0.5 text-[#1F1812] truncate">
+            Vocal :{' '}
+            {overview.health.geminiLiveConfigured
+              ? `Gemini Live (${overview.health.geminiLiveModel} · ${overview.health.geminiLiveApiVersion})`
+              : 'Web Speech (clé absente)'}
           </p>
         </div>
       </div>
 
-      <div className="p-5 border border-[#1F1812]/[0.08] bg-white flex flex-wrap gap-4 items-center text-xs">
+      <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white flex flex-wrap gap-4 items-center text-xs">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -974,6 +980,32 @@ export function AiConciergeAdminModule() {
             onChange={(e) => void toggleSetting({ voiceEnabled: e.target.checked })}
           />
           <span>Conciergerie vocale active</span>
+        </label>
+        <label className="flex items-center gap-2">
+          <span className="text-stone-500">Fournisseur vocal :</span>
+          <select
+            value={overview.settings.voiceProvider || 'auto'}
+            onChange={(e) => void toggleSetting({ voiceProvider: e.target.value })}
+            className="px-2.5 py-1.5 border border-[#DCD4C6] rounded-xl text-xs"
+          >
+            <option value="auto">Auto (Gemini Live → Web Speech)</option>
+            <option value="gemini_live">Gemini Live uniquement</option>
+            <option value="browser_speech">Web Speech navigateur</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2">
+          <span className="text-stone-500">Voix :</span>
+          <select
+            value={overview.settings.voiceName || 'Aoede'}
+            onChange={(e) => void toggleSetting({ voiceName: e.target.value })}
+            className="px-2.5 py-1.5 border border-[#DCD4C6] rounded-xl text-xs"
+          >
+            {['Aoede', 'Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'].map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
 
