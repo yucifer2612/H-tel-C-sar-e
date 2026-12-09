@@ -549,7 +549,7 @@ export function CherchellMap({
         {/* Subtle Inner Architectural Brass Vignette Border */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[400] shadow-[inset_0_0_0_1px_rgba(27, 20, 14,0.12),inset_0_18px_28px_-22px_rgba(17, 12, 8,0.45)]"
+          className="pointer-events-none absolute inset-0 z-[400] shadow-[inset_0_0_0_1px_rgba(27,20,14,0.12),inset_0_18px_28px_-22px_rgba(17,12,8,0.45)]"
         />
 
         {/* Top-Start Editorial Compass & Atlas Badge */}

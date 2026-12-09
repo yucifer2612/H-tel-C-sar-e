@@ -57,7 +57,7 @@ export function MobileStickyBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={prefersReduced ? { opacity: 0 } : { y: 16, opacity: 0 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#121D17]/95 backdrop-blur-md border-t border-[#DAB45F]/26 shadow-[0_-10px_28px_rgba(9, 6, 4,0.34)] px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] no-print"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#150F0B]/95 backdrop-blur-md border-t border-[#DAB45F]/26 shadow-[0_-10px_28px_rgba(9,6,4,0.34)] px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] no-print"
         >
           <div className="max-w-lg mx-auto flex items-center gap-2">
             {/* 1. Primary Action: Réserver */}

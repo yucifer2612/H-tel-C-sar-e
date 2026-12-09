@@ -106,28 +106,28 @@ export function DiningEventsModule() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-[#171614] flex items-center gap-2">
-          <UtensilsCrossed className="w-5 h-5 text-[#A68341]" />
-          Restauration, Salon de Thé &amp; Événements
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-serif text-[1.35rem] sm:text-2xl text-[#1F1812] flex items-center gap-2">
+          <UtensilsCrossed className="w-5 h-5 text-[#946D26] shrink-0" />
+          <span>Restauration, Café &amp; Événements</span>
         </h1>
-        {notice && <span className="text-xs text-[#A68341] font-medium">{notice}</span>}
+        {notice && <span className="text-xs text-[#946D26] font-medium">{notice}</span>}
       </div>
 
       {/* Dining Venues */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
         {dining.map((d) => (
-          <div key={d.id} className="p-5 border border-[#E2DACB] bg-white space-y-3 text-xs">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-base text-[#171614]">{d.name_fr}</h2>
+          <div key={d.id} className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-base text-[#1F1812]">{d.name_fr}</h2>
               <button
                 type="button"
                 onClick={() => void saveDining(d, { hours_confirmed: d.hours_confirmed ? 0 : 1 })}
-                className={`px-2.5 py-1 border rounded-[2px] cursor-pointer ${
+                className={`px-2.5 py-1 border rounded-full whitespace-nowrap shrink-0 font-medium cursor-pointer ${
                   d.hours_confirmed
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
-                    : 'bg-amber-50 border-amber-400 text-amber-800'
+                    ? 'bg-[#EEF7F3] border-[#C2E2D4] text-[#175940]'
+                    : 'bg-[#FEF7E6] border-[#EED397] text-[#8A5A0A]'
                 }`}
               >
                 {d.hours_confirmed ? 'Horaires validés ✓' : 'Horaires à confirmer'}
@@ -154,7 +154,7 @@ export function DiningEventsModule() {
 
             {/* Visual Menu Builder (Published Live to /dining) */}
             <div className="pt-3 border-t border-[#EFE9DE] space-y-2.5">
-              <p className="font-semibold text-[#161513]">Carte &amp; Plats publiés (CMS)</p>
+              <p className="font-semibold text-[#1F1812]">Carte &amp; Plats publiés (CMS)</p>
               {(() => {
                 let cats: any[] = [];
                 try {
@@ -165,7 +165,7 @@ export function DiningEventsModule() {
                 return cats.length > 0 ? (
                   <div className="space-y-2">
                     {cats.map((c: any) => (
-                      <div key={c.id} className="p-2.5 bg-[#FBF7F0] border border-[#E5DED0] space-y-1">
+                      <div key={c.id} className="p-2.5 bg-[#FBF7F0] border border-[#1F1812]/[0.08] space-y-1">
                         <p className="font-serif text-xs text-[#946D26]">{c.title?.fr}</p>
                         {(c.items || []).map((it: any, i: number) => (
                           <div key={i} className="flex items-center justify-between gap-2 text-[11px]">
@@ -240,18 +240,18 @@ export function DiningEventsModule() {
       </div>
 
       {/* Event Spaces */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
         {spaces.map((sp) => (
-          <div key={sp.id} className="p-5 border border-[#E2DACB] bg-white space-y-3 text-xs">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-base text-[#171614]">{sp.name_fr}</h2>
+          <div key={sp.id} className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-serif text-base text-[#1F1812]">{sp.name_fr}</h2>
               <button
                 type="button"
                 onClick={() => void saveSpace(sp, { capacity_confirmed: sp.capacity_confirmed ? 0 : 1 })}
-                className={`px-2.5 py-1 border rounded-[2px] cursor-pointer ${
+                className={`px-2.5 py-1 border rounded-full whitespace-nowrap shrink-0 cursor-pointer ${
                   sp.capacity_confirmed
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
-                    : 'bg-amber-50 border-amber-400 text-amber-800'
+                    ? 'bg-[#EEF7F3] border-[#C2E2D4] text-[#175940] font-medium'
+                    : 'bg-[#FEF7E6] border-[#EED397] text-[#8A5A0A] font-medium'
                 }`}
               >
                 {sp.capacity_confirmed ? 'Capacité validée ✓' : 'Capacité à confirmer'}
@@ -271,16 +271,51 @@ export function DiningEventsModule() {
       </div>
 
       {/* Event Inquiries Desk */}
-      <div className="border border-[#E2DACB] bg-white">
-        <div className="px-5 py-3.5 border-b border-[#E2DACB] flex items-center gap-2">
-          <CalendarCheck className="w-4 h-4 text-[#A68341]" />
-          <h2 className="font-serif text-base text-[#171614]">
-            Demandes d’événements &amp; conférences ({eventInquiries.length})
+      <div className="border border-[#1F1812]/[0.08] bg-white overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#1F1812]/[0.08] flex items-center gap-2">
+          <CalendarCheck className="w-4 h-4 text-[#946D26] shrink-0" />
+          <h2 className="font-serif text-[15px] sm:text-base text-[#1F1812]">
+            Demandes d’événements ({eventInquiries.length})
           </h2>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Event Inquiry Cards */}
+        <div className="md:hidden divide-y divide-[#EFE9DE] text-xs">
+          {eventInquiries.map((ev) => (
+            <div key={ev.id} className="p-4 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-[#1F1812] truncate">{ev.contact_name}</p>
+                  <p className="text-[11px] text-stone-500 truncate">{ev.reference} · {ev.organization || ev.email}</p>
+                </div>
+                <select
+                  value={ev.status}
+                  onChange={(e) => void updateEventInquiryStatus(ev.id, e.target.value)}
+                  className="px-2.5 py-1 border border-[#DCD4C6] rounded-xl text-xs shrink-0"
+                >
+                  <option value="New">Nouveau</option>
+                  <option value="In Review">En étude</option>
+                  <option value="Quoted">Devis envoyé</option>
+                  <option value="Confirmed">Confirmé</option>
+                  <option value="Closed">Clôturé</option>
+                </select>
+              </div>
+              <p className="text-[#3E3329] font-medium">
+                {ev.event_type} · <span className="tabular-nums text-stone-500 font-normal">{ev.event_date || 'À définir'} (~{ev.estimated_guests} pers.)</span>
+              </p>
+              {ev.details && <p className="text-[11px] text-stone-500 leading-relaxed">{ev.details}</p>}
+            </div>
+          ))}
+          {eventInquiries.length === 0 && (
+            <p className="py-8 px-4 text-center text-stone-400">
+              Aucune demande d’événement reçue pour le moment.
+            </p>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-[#F7F4EE] border-b border-[#E2DACB] text-stone-600">
+            <thead className="bg-[#F7F4EE] border-b border-[#1F1812]/[0.08] text-stone-600">
               <tr>
                 <th className="py-2.5 px-4 text-start">Réf.</th>
                 <th className="py-2.5 px-4 text-start">Contact / Organisation</th>
@@ -379,7 +414,7 @@ export function PromosReviewsModule() {
         Offres Promotionnelles &amp; Avis Clients
       </h1>
 
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4">
+      <div className="p-5 border border-[#1F1812]/[0.08] bg-white space-y-4">
         <h2 className="font-serif text-base text-[#171614]">Codes promotionnels actifs</h2>
         <form onSubmit={addPromo} className="grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs">
           <input
@@ -456,7 +491,7 @@ export function PromosReviewsModule() {
       </div>
 
       {/* Reviews */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4">
+      <div className="p-5 border border-[#1F1812]/[0.08] bg-white space-y-4">
         <h2 className="font-serif text-base text-[#171614] flex items-center gap-2">
           <Star className="w-4 h-4 text-[#A68341]" />
           Modération des avis clients ({reviews.length})
@@ -537,29 +572,29 @@ export function FinanceModule() {
   if (!fin) return <div className="p-8 text-sm text-stone-500">Chargement de la comptabilité…</div>;
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-serif text-2xl text-[#171614] flex items-center gap-2">
-        <Wallet className="w-5 h-5 text-[#A68341]" />
-        Finances, Encaissements &amp; Rapports
+    <div className="space-y-4 sm:space-y-6">
+      <h1 className="font-serif text-[1.35rem] sm:text-2xl text-[#1F1812] flex items-center gap-2">
+        <Wallet className="w-5 h-5 text-[#946D26] shrink-0" />
+        <span>Finances &amp; Rapports</span>
       </h1>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 border border-[#E2DACB] bg-white">
-          <p className="text-xs text-stone-500">Total encaissé</p>
-          <p className="font-serif text-2xl mt-1 tabular-nums">{fmtMoney(fin.summary.totalReceived)}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white">
+          <p className="text-[11px] sm:text-xs text-stone-500">Total encaissé</p>
+          <p className="font-serif text-lg sm:text-2xl mt-1 tabular-nums truncate">{fmtMoney(fin.summary.totalReceived)}</p>
         </div>
-        <div className="p-5 border border-[#E2DACB] bg-white">
-          <p className="text-xs text-stone-500">Remboursements</p>
-          <p className="font-serif text-2xl mt-1 tabular-nums">{fmtMoney(fin.summary.totalRefunded)}</p>
+        <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white">
+          <p className="text-[11px] sm:text-xs text-stone-500">Remboursements</p>
+          <p className="font-serif text-lg sm:text-2xl mt-1 tabular-nums truncate">{fmtMoney(fin.summary.totalRefunded)}</p>
         </div>
-        <div className="p-5 border border-[#E2DACB] bg-white">
-          <p className="text-xs text-stone-500">Recettes nettes</p>
-          <p className="font-serif text-2xl text-[#221912] mt-1 tabular-nums">{fmtMoney(fin.summary.netRevenue)}</p>
+        <div className="col-span-2 sm:col-span-1 p-4 sm:p-5 rounded-2xl border border-[#DAB45F]/30 bg-[#16100B] text-[#FAF4E8]">
+          <p className="text-[11px] sm:text-xs text-[#CBBCA6]">Recettes nettes</p>
+          <p className="font-serif text-2xl text-[#EED492] mt-1 tabular-nums">{fmtMoney(fin.summary.netRevenue)}</p>
         </div>
       </div>
 
       {/* Record Payment */}
-      <form onSubmit={recordPayment} className="p-5 border border-[#E2DACB] bg-white grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs">
+      <form onSubmit={recordPayment} className="p-5 border border-[#1F1812]/[0.08] bg-white grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs">
         <select
           value={payForm.reservation_id}
           onChange={(e) => setPayForm({ ...payForm, reservation_id: e.target.value })}
@@ -606,14 +641,14 @@ export function FinanceModule() {
 
       {/* Revenue by Room Category */}
       {reports && (
-        <div className="p-5 border border-[#E2DACB] bg-white space-y-3 text-xs">
+        <div className="p-5 border border-[#1F1812]/[0.08] bg-white space-y-3 text-xs">
           <h2 className="font-serif text-base text-[#171614]">Performance par catégorie</h2>
           <div className="divide-y divide-[#EFE9DE]">
             {(reports.byRoomType || []).map((row: any) => (
-              <div key={row.name} className="py-2 flex justify-between">
-                <span>{row.name}</span>
-                <span className="tabular-nums text-stone-600">
-                  {row.bookings} résa · {row.nights} nuits · <strong>{fmtMoney(row.revenue)}</strong>
+              <div key={row.name} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
+                <span className="font-medium text-[#1F1812]">{row.name}</span>
+                <span className="tabular-nums text-stone-600 text-[11.5px] sm:text-xs">
+                  {row.bookings} résa · {row.nights} nuits · <strong className="text-[#1F1812]">{fmtMoney(row.revenue)}</strong>
                 </span>
               </div>
             ))}
@@ -632,6 +667,7 @@ export function CmsMediaModule() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [notice, setNotice] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [mobileLang, setMobileLang] = useState<'Fr' | 'En' | 'Ar'>('Fr');
 
   const load = useCallback(async () => {
     const [c, g] = await Promise.all([adminFetch('/cms'), adminFetch('/gallery')]);
@@ -702,22 +738,46 @@ export function CmsMediaModule() {
         {notice && <span className="text-xs text-[#A68341] font-medium">{notice}</span>}
       </div>
 
+      {/* Mobile Language Tab Selector for CMS Forms */}
+      <div className="md:hidden grid grid-cols-3 p-1 rounded-xl bg-[#EAE1D2] border border-[#1F1812]/[0.06] text-xs">
+        {(
+          [
+            ['Fr', 'Français'],
+            ['En', 'English'],
+            ['Ar', 'العربية'],
+          ] as const
+        ).map(([code, label]) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setMobileLang(code)}
+            className={`py-2 rounded-lg font-medium transition-all cursor-pointer ${
+              mobileLang === code
+                ? 'bg-[#FFFDF9] text-[#1F1812] font-semibold shadow-[0_1px_3px_rgba(27,20,14,0.12)]'
+                : 'text-[#6E5F4F]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {/* Hero CMS Editor */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4 text-xs">
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-base text-[#171614]">Section Accueil (Hero FR / EN / AR)</h2>
-          <div className="flex gap-2">
+      <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <h2 className="font-serif text-base text-[#1F1812]">Section Accueil (Hero)</h2>
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => void saveSection('hero', false)}
-              className="px-3 py-1.5 border border-[#DCD4C6] rounded-[2px] cursor-pointer"
+              className="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 border border-[#DCD4C6] rounded-xl sm:rounded-[2px] cursor-pointer"
             >
-              Sauvegarder brouillon
+              Brouillon
             </button>
             <button
               type="button"
               onClick={() => void saveSection('hero', true)}
-              className="px-3 py-1.5 bg-[#221912] text-[#F7F4EE] rounded-[2px] inline-flex items-center gap-1 cursor-pointer"
+              className="flex-1 sm:flex-none px-3.5 py-2 sm:py-1.5 bg-[#1B140E] text-[#EED492] font-medium rounded-xl sm:rounded-[2px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               Publier
@@ -726,7 +786,7 @@ export function CmsMediaModule() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {(['Fr', 'En', 'Ar'] as const).map((lang) => (
-            <div key={lang} className="space-y-2">
+            <div key={lang} className={`space-y-2 ${mobileLang !== lang ? 'hidden md:block' : ''}`}>
               <label className="block font-medium text-stone-600">Titre ({lang})</label>
               <input
                 type="text"
@@ -758,20 +818,20 @@ export function CmsMediaModule() {
       </div>
 
       {/* Heritage Story Editor */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4 text-xs">
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-base text-[#171614]">Histoire &amp; Patrimoine (FR / EN / AR)</h2>
+      <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white space-y-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <h2 className="font-serif text-base text-[#1F1812]">Histoire &amp; Patrimoine</h2>
           <button
             type="button"
             onClick={() => void saveSection('heritage', true)}
-            className="px-3 py-1.5 bg-[#221912] text-[#F7F4EE] rounded-[2px] cursor-pointer"
+            className="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 bg-[#1B140E] text-[#EED492] font-medium rounded-xl sm:rounded-[2px] cursor-pointer"
           >
             Publier Histoire
           </button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {(['Fr', 'En', 'Ar'] as const).map((lang) => (
-            <div key={lang} className="space-y-2">
+            <div key={lang} className={`space-y-2 ${mobileLang !== lang ? 'hidden md:block' : ''}`}>
               <label className="block font-medium text-stone-600">Récit ({lang})</label>
               <textarea
                 rows={4}
@@ -791,7 +851,7 @@ export function CmsMediaModule() {
       </div>
 
       {/* Media Gallery Manager */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4">
+      <div className="p-5 border border-[#1F1812]/[0.08] bg-white space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-base text-[#171614] flex items-center gap-2">
             <Images className="w-4 h-4 text-[#A68341]" />
@@ -804,9 +864,9 @@ export function CmsMediaModule() {
           </label>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
           {gallery.map((item) => (
-            <div key={item.id} className="border border-[#E2DACB] bg-[#FCFBF8] text-xs flex flex-col">
+            <div key={item.id} className="border border-[#1F1812]/[0.08] bg-[#FCFBF8] rounded-xl overflow-hidden text-xs flex flex-col">
               <img src={item.src} alt={item.caption_fr} className="w-full h-24 object-cover" />
               <div className="p-2 flex items-center justify-between gap-1">
                 <span className="truncate">{item.category}</span>
@@ -878,19 +938,19 @@ export function AiConciergeAdminModule() {
       </h1>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        <div className="p-4 border border-[#E2DACB] bg-white">
+        <div className="p-4 border border-[#1F1812]/[0.08] bg-white">
           <p className="text-stone-500">Conversations</p>
           <p className="font-serif text-2xl mt-1 tabular-nums">{overview.metrics.totalConversations}</p>
         </div>
-        <div className="p-4 border border-[#E2DACB] bg-white">
+        <div className="p-4 border border-[#1F1812]/[0.08] bg-white">
           <p className="text-stone-500">Sessions vocales</p>
           <p className="font-serif text-2xl mt-1 tabular-nums">{overview.metrics.voiceSessions}</p>
         </div>
-        <div className="p-4 border border-[#E2DACB] bg-white">
+        <div className="p-4 border border-[#1F1812]/[0.08] bg-white">
           <p className="text-stone-500">Transferts ouverts</p>
           <p className="font-serif text-2xl mt-1 tabular-nums">{overview.metrics.openHandovers}</p>
         </div>
-        <div className="p-4 border border-[#E2DACB] bg-white">
+        <div className="p-4 border border-[#1F1812]/[0.08] bg-white">
           <p className="text-stone-500">Mode moteur IA</p>
           <p className="font-medium text-sm mt-2 text-[#221912]">
             {overview.health.deepseekConfigured ? 'Cloud LLM + Live DB' : 'Live DB Grounded Fallback'}
@@ -898,7 +958,7 @@ export function AiConciergeAdminModule() {
         </div>
       </div>
 
-      <div className="p-5 border border-[#E2DACB] bg-white flex flex-wrap gap-4 items-center text-xs">
+      <div className="p-5 border border-[#1F1812]/[0.08] bg-white flex flex-wrap gap-4 items-center text-xs">
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
@@ -918,7 +978,7 @@ export function AiConciergeAdminModule() {
       </div>
 
       {/* FAQs */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-4 text-xs">
+      <div className="p-5 border border-[#1F1812]/[0.08] bg-white space-y-4 text-xs">
         <h2 className="font-serif text-base text-[#171614]">Base de connaissances &amp; FAQ ({faqs.length})</h2>
         <form onSubmit={addFaq} className="grid grid-cols-1 sm:grid-cols-12 gap-2">
           <input
@@ -943,10 +1003,10 @@ export function AiConciergeAdminModule() {
         </form>
         <div className="divide-y divide-[#EFE9DE]">
           {faqs.map((f) => (
-            <div key={f.id} className="py-2 flex justify-between gap-4">
-              <div>
-                <p className="font-medium">{f.question_fr}</p>
-                <p className="text-stone-500">{f.answer_fr}</p>
+            <div key={f.id} className="py-2.5 flex justify-between items-start gap-3">
+              <div className="min-w-0">
+                <p className="font-medium break-words">{f.question_fr}</p>
+                <p className="text-stone-500 break-words">{f.answer_fr}</p>
               </div>
               <button
                 type="button"
@@ -954,7 +1014,7 @@ export function AiConciergeAdminModule() {
                   await adminFetch(`/ai/faqs/${f.id}`, { method: 'DELETE' });
                   void load();
                 }}
-                className="text-red-700 cursor-pointer"
+                className="p-1.5 text-red-700 shrink-0 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -964,15 +1024,15 @@ export function AiConciergeAdminModule() {
       </div>
 
       {/* Handover Tickets */}
-      <div className="p-5 border border-[#E2DACB] bg-white space-y-3 text-xs">
-        <h2 className="font-serif text-base text-[#171614]">Demandes transférées à la réception ({handovers.length})</h2>
+      <div className="p-4 sm:p-5 border border-[#1F1812]/[0.08] bg-white space-y-3 text-xs">
+        <h2 className="font-serif text-base text-[#1F1812]">Demandes transférées ({handovers.length})</h2>
         {handovers.map((h) => (
-          <div key={h.id} className="p-3 border border-[#EFE9DE] flex justify-between items-start gap-3">
-            <div>
-              <p className="font-semibold">
+          <div key={h.id} className="p-3 rounded-xl border border-[#EFE9DE] flex flex-wrap justify-between items-start gap-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold break-words">
                 {h.ticket_id} · {h.guest_name} ({h.email || h.phone})
               </p>
-              <p className="text-stone-600 mt-0.5">{h.details}</p>
+              <p className="text-stone-600 mt-0.5 break-words">{h.details}</p>
             </div>
             <button
               type="button"
@@ -1038,15 +1098,15 @@ export function AdminSystemModule({
           <Mail className="w-5 h-5 text-[#A68341]" />
           Messages &amp; Demandes Clients ({inquiries.length})
         </h1>
-        <div className="border border-[#E2DACB] bg-white divide-y divide-[#EFE9DE] text-xs">
+        <div className="border border-[#1F1812]/[0.08] bg-white divide-y divide-[#EFE9DE] text-xs">
           {inquiries.map((inq) => (
             <div key={inq.id} className="p-4 flex flex-wrap justify-between gap-4">
-              <div className="space-y-1 max-w-2xl">
-                <p className="font-semibold">
+              <div className="space-y-1 max-w-2xl min-w-0 flex-1">
+                <p className="font-semibold break-words">
                   {inq.reference} · {inq.full_name} ({inq.email})
                 </p>
-                <p className="text-stone-500">{inq.subject || inq.category}</p>
-                <p className="text-stone-700">{inq.message}</p>
+                <p className="text-stone-500 break-words">{inq.subject || inq.category}</p>
+                <p className="text-stone-700 break-words">{inq.message}</p>
               </div>
               <select
                 value={inq.status}
@@ -1086,7 +1146,7 @@ export function AdminSystemModule({
             setNewStaff({ full_name: '', email: '', password: '', role: 'receptionist' });
             void load();
           }}
-          className="p-5 border border-[#E2DACB] bg-white grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs"
+          className="p-5 border border-[#1F1812]/[0.08] bg-white grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs"
         >
           <input
             type="text"
@@ -1130,12 +1190,12 @@ export function AdminSystemModule({
           </button>
         </form>
 
-        <div className="border border-[#E2DACB] bg-white divide-y divide-[#EFE9DE] text-xs">
+        <div className="border border-[#1F1812]/[0.08] bg-white divide-y divide-[#EFE9DE] text-xs">
           {staff.map((u) => (
             <div key={u.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-semibold">{u.full_name}</p>
-                <p className="text-stone-500">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold truncate">{u.full_name}</p>
+                <p className="text-stone-500 break-words">
                   {u.email} · Rôle : <strong>{u.role}</strong>
                 </p>
               </div>
@@ -1162,13 +1222,30 @@ export function AdminSystemModule({
   if (subModule === 'logs') {
     return (
       <div className="space-y-4">
-        <h1 className="font-serif text-2xl text-[#171614] flex items-center gap-2">
-          <Activity className="w-5 h-5 text-[#A68341]" />
-          Journal d’Audit &amp; Traçabilité ({logs.length})
+        <h1 className="font-serif text-[1.35rem] sm:text-2xl text-[#1F1812] flex items-center gap-2">
+          <Activity className="w-5 h-5 text-[#946D26] shrink-0" />
+          <span>Journal d’Audit ({logs.length})</span>
         </h1>
-        <div className="border border-[#E2DACB] bg-white overflow-x-auto">
+
+        {/* Mobile Audit Timeline Feed */}
+        <div className="md:hidden border border-[#1F1812]/[0.08] bg-white divide-y divide-[#EFE9DE] text-xs overflow-hidden">
+          {logs.map((l) => (
+            <div key={l.id} className="p-3.5 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#1F1812] truncate">{l.user_name}</span>
+                <span className="text-[10.5px] tabular-nums text-stone-400 shrink-0">{l.created_at}</span>
+              </div>
+              <span className="inline-block px-2 py-0.5 rounded-full bg-[#F4EDE2] text-[#6E5F4F] font-mono text-[10px]">
+                {l.action}
+              </span>
+              {l.details && <p className="text-[11.5px] text-stone-600 break-words leading-relaxed">{l.details}</p>}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block border border-[#1F1812]/[0.08] bg-white overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-[#F7F4EE] border-b border-[#E2DACB] text-stone-600">
+            <thead className="bg-[#F7F4EE] border-b border-[#1F1812]/[0.08] text-stone-600">
               <tr>
                 <th className="py-2 px-3 text-start">Horodatage</th>
                 <th className="py-2 px-3 text-start">Acteur</th>
@@ -1196,12 +1273,12 @@ export function AdminSystemModule({
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-[#171614] flex items-center gap-2">
-          <Settings className="w-5 h-5 text-[#A68341]" />
-          Paramètres Généraux de l’Établissement
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-serif text-[1.35rem] sm:text-2xl text-[#1F1812] flex items-center gap-2">
+          <Settings className="w-5 h-5 text-[#946D26] shrink-0" />
+          <span>Paramètres Généraux</span>
         </h1>
-        {notice && <span className="text-xs text-[#A68341] font-medium">{notice}</span>}
+        {notice && <span className="text-xs text-[#946D26] font-medium">{notice}</span>}
       </div>
 
       <form
@@ -1210,7 +1287,7 @@ export function AdminSystemModule({
           await adminFetch('/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
           setNotice('Paramètres enregistrés avec succès.');
         }}
-        className="p-6 border border-[#E2DACB] bg-white space-y-4 text-xs"
+        className="p-4 sm:p-6 border border-[#1F1812]/[0.08] bg-white space-y-4 text-xs"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -1296,7 +1373,7 @@ export function AdminSystemModule({
           </label>
         </div>
 
-        <button type="submit" className="px-5 py-2.5 bg-[#221912] text-[#F7F4EE] font-medium rounded-[2px] cursor-pointer">
+        <button type="submit" className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 bg-[#1B140E] text-[#EED492] font-semibold rounded-xl cursor-pointer">
           Enregistrer les paramètres
         </button>
       </form>

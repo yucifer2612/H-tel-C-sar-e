@@ -248,7 +248,7 @@ export function HeritageEntranceIntro() {
             delay: isOpening ? (skipped ? 0.02 : 0.1) : 0,
             ease: EASE_PALACE_DOOR,
           }}
-          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_-1px_0_0_rgba(218, 180, 95,0.22)]"
+          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_-1px_0_0_rgba(218,180,95,0.22)]"
         >
           {/* Ambient radial cypress warmth centered on the portal */}
           <div
@@ -311,7 +311,7 @@ export function HeritageEntranceIntro() {
             delay: isOpening ? (skipped ? 0.02 : 0.1) : 0,
             ease: EASE_PALACE_DOOR,
           }}
-          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_1px_0_0_rgba(218, 180, 95,0.22)]"
+          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_1px_0_0_rgba(218,180,95,0.22)]"
         >
           {/* Ambient radial cypress warmth centered on the portal */}
           <div
@@ -376,7 +376,7 @@ export function HeritageEntranceIntro() {
             : { opacity: 0, scaleY: 0 }
         }
         transition={{ duration: skipped ? 0.28 : 0.42, ease: EASE_ARCHITECTURAL }}
-        className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-transparent via-[#F0D693] to-transparent shadow-[0_0_26px_4px_rgba(218, 180, 95,0.55)]"
+        className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-transparent via-[#F0D693] to-transparent shadow-[0_0_26px_4px_rgba(218,180,95,0.55)]"
       />
 
       {/* =================================================================

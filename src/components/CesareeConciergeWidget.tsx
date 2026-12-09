@@ -563,7 +563,7 @@ export function CesareeConciergeWidget() {
               setConciergeOpen(true);
             }}
             aria-label={t.concierge.title}
-            className="lg:hidden inline-flex items-center gap-2 h-10 px-3.5 bg-[#17110C]/94 backdrop-blur-md text-[#F6F0E6] border border-[#DAB45F]/48 hover:border-[#DAB45F] shadow-[0_12px_28px_-10px_rgba(9, 6, 4,0.7)] rounded-[2px] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-2 h-10 px-3.5 bg-[#17110C]/94 backdrop-blur-md text-[#F6F0E6] border border-[#DAB45F]/48 hover:border-[#DAB45F] shadow-[0_12px_28px_-10px_rgba(9,6,4,0.7)] rounded-[2px] transition-colors cursor-pointer"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#DAB45F]" aria-hidden="true" />
             <MessageSquare className="w-3.5 h-3.5 text-[#DAB45F]" aria-hidden="true" />
@@ -573,7 +573,7 @@ export function CesareeConciergeWidget() {
           </button>
 
           {/* Desktop: Preserved Heritage Dual-Trigger Bar */}
-          <div className="hidden lg:inline-flex items-center bg-[#1B140E]/95 backdrop-blur-md border border-[#DAB45F]/45 hover:border-[#DAB45F]/80 shadow-[0_14px_32px_-12px_rgba(20, 14, 10,0.65)] rounded-[2px] overflow-hidden">
+          <div className="hidden lg:inline-flex items-center bg-[#1B140E]/95 backdrop-blur-md border border-[#DAB45F]/45 hover:border-[#DAB45F]/80 shadow-[0_14px_32px_-12px_rgba(20,14,10,0.65)] rounded-[2px] overflow-hidden">
             <button
               type="button"
               data-testid="concierge-voice-trigger"
@@ -630,7 +630,7 @@ export function CesareeConciergeWidget() {
               aria-label={t.concierge.title}
               data-testid="concierge-dialog"
               style={mobileSheetMaxH ? { height: `${mobileSheetMaxH}px`, maxHeight: `${mobileSheetMaxH}px` } : undefined}
-              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-5 sm:end-5 z-[80] w-full sm:w-[420px] h-[85dvh] sm:h-[min(640px,calc(100vh-3.5rem))] bg-alabaster border-t sm:border border-hairline-strong shadow-[0_24px_64px_rgba(9, 6, 4,0.48)] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[2px] no-print"
+              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-5 sm:end-5 z-[80] w-full sm:w-[420px] h-[85dvh] sm:h-[min(640px,calc(100vh-3.5rem))] bg-alabaster border-t sm:border border-hairline-strong shadow-[0_24px_64px_rgba(9,6,4,0.48)] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[2px] no-print"
             >
               {/* Header */}
               <div className="px-4 py-3 bg-[#17110C] text-[#F6F0E6] border-b border-[#DAB45F]/25 flex items-center justify-between gap-3 shrink-0">

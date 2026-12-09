@@ -104,7 +104,7 @@ export function Navbar() {
         data-scrolled={scrolled ? 'true' : 'false'}
         className={`fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top,0px)] text-[#F6F0E6] transition-[background-color,border-color,box-shadow] duration-300 ease-out ${
           solid
-            ? 'bg-[#17110C]/95 backdrop-blur-md border-b border-[#DAB45F]/20 shadow-[0_8px_28px_rgba(9, 6, 4,0.28)]'
+            ? 'bg-[#17110C]/95 backdrop-blur-md border-b border-[#DAB45F]/20 shadow-[0_8px_28px_rgba(9,6,4,0.28)]'
             : 'bg-gradient-to-b from-[#0D0906]/84 via-[#0D0906]/40 to-transparent border-b border-transparent'
         }`}
       >
@@ -191,7 +191,7 @@ export function Navbar() {
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     role="menu"
-                    className="absolute end-0 mt-2 w-44 bg-[#17110C] border border-[#DAB45F]/30 shadow-[0_18px_40px_rgba(9, 6, 4,0.5)] rounded-[2px] py-1 z-50"
+                    className="absolute end-0 mt-2 w-44 bg-[#17110C] border border-[#DAB45F]/30 shadow-[0_18px_40px_rgba(9,6,4,0.5)] rounded-[2px] py-1 z-50"
                   >
                     {LANG_OPTIONS.map((opt) => (
                       <button
