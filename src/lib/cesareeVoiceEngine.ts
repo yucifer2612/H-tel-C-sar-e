@@ -417,66 +417,86 @@ export class CesareeRealtimeVoiceController {
     this.audioEngine = engine;
     this.callbacks.onStatusChange('connecting');
 
-    const apiVersion = String(tokenResp.apiVersion || 'v1alpha');
-    const model = String(tokenResp.model || 'gemini-4-live');
+    const classifyCloseHint = (code?: number, reason?: string): string => {
+      const base = code ? `WS-${code}` : 'WS-CLOSED';
+      const r = String(reason || '').toLowerCase();
+      if (!r) return base;
+      if (r.includes('model') || r.includes('not found') || r.includes('bidi')) return `${base}·M`;
+      if (r.includes('tool') || r.includes('function') || r.includes('schema') || r.includes('property')) return `${base}·T`;
+      if (r.includes('config') || r.includes('vad') || r.includes('activity') || r.includes('not implemented')) return `${base}·C`;
+      if (r.includes('token') || r.includes('auth') || r.includes('key') || r.includes('permission')) return `${base}·A`;
+      return base;
+    };
 
-    try {
+    const openLiveSocket = async (
+      liveTokenResp: any,
+      minimalSetup: boolean
+    ): Promise<{ ok: boolean; diag: string; code?: number }> => {
+      const apiVersion = String(liveTokenResp.apiVersion || 'v1alpha');
+      const model = String(liveTokenResp.model || 'gemini-2.5-flash-native-audio-preview-12-2025');
+      this.setupComplete = false;
+
       const ai = new GoogleGenAI({
-        apiKey: String(tokenResp.token),
+        apiKey: String(liveTokenResp.token),
         httpOptions: { apiVersion },
       });
 
-      let resolveHandshake!: (ok: boolean) => void;
+      let resolveHandshake!: (res: { ok: boolean; diag: string; code?: number }) => void;
       let settled = false;
-      let handshakeDiag = 'WS-CLOSED';
-      const settle = (ok: boolean, diag?: string) => {
+      const settle = (res: { ok: boolean; diag: string; code?: number }) => {
         if (settled) return;
         settled = true;
-        if (diag) handshakeDiag = diag;
         if (this.handshakeTimer !== null) {
           window.clearTimeout(this.handshakeTimer);
           this.handshakeTimer = null;
         }
-        resolveHandshake(ok);
+        resolveHandshake(res);
       };
-      const handshakePromise = new Promise<boolean>((resolve) => {
+      const handshakePromise = new Promise<{ ok: boolean; diag: string; code?: number }>((resolve) => {
         resolveHandshake = resolve;
       });
       this.handshakeTimer = window.setTimeout(() => {
         console.warn('[cesaree-voice] Realtime WebSocket setupComplete timed out.', { apiVersion, model });
-        settle(false, 'WS-TIMEOUT');
+        settle({ ok: false, diag: 'WS-TIMEOUT' });
       }, 12_000);
+
+      const liveConfig: Record<string, any> = {
+        responseModalities: [Modality.AUDIO],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: String(liveTokenResp.voiceName || 'Aoede'),
+            },
+          },
+        },
+        systemInstruction: {
+          parts: [{ text: String(liveTokenResp.systemInstruction || '') }],
+        },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+      };
+
+      if (!minimalSetup) {
+        liveConfig.tools = [{ functionDeclarations: CESAREE_VOICE_TOOL_DECLARATIONS }];
+        liveConfig.realtimeInputConfig = {
+          automaticActivityDetection: {
+            startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
+            prefixPaddingMs: 200,
+            silenceDurationMs: 650,
+          },
+        };
+      }
 
       const sessionPromise = ai.live.connect({
         model,
-        config: {
-          responseModalities: [Modality.AUDIO],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName: String(tokenResp.voiceName || 'Aoede'),
-              },
-            },
-          },
-          systemInstruction: String(tokenResp.systemInstruction || ''),
-          tools: [{ functionDeclarations: CESAREE_VOICE_TOOL_DECLARATIONS }],
-          realtimeInputConfig: {
-            automaticActivityDetection: {
-              startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
-              prefixPaddingMs: 200,
-              silenceDurationMs: 650,
-            },
-          },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {},
-        },
+        config: liveConfig,
         callbacks: {
           onopen: () => {},
           onmessage: (msg: LiveServerMessage) => {
             if (this.isStale(id)) return;
             if (msg.setupComplete) {
               this.setupComplete = true;
-              settle(true);
+              settle({ ok: true, diag: '' });
             }
             void this.handleServerMessage(msg, id);
           },
@@ -484,29 +504,31 @@ export class CesareeRealtimeVoiceController {
             console.warn('[cesaree-voice] Realtime socket error:', {
               apiVersion,
               model,
+              minimalSetup,
               message: ev?.message || ev?.type || 'unknown',
             });
             if (this.isStale(id)) return;
             if (!settled) {
-              settle(false, 'WS-ERR');
+              settle({ ok: false, diag: 'WS-ERR' });
               return;
             }
             this.fail(localizedMessage(this.locale, 'network'), 'WS-ERR');
           },
           onclose: (ev: any) => {
-            const closeCode = ev?.code ? `WS-${ev.code}` : 'WS-CLOSED';
+            const diag = classifyCloseHint(ev?.code, ev?.reason);
             console.warn('[cesaree-voice] Realtime socket closed:', {
               apiVersion,
               model,
+              minimalSetup,
               code: ev?.code,
               reason: ev?.reason || '',
             });
             if (this.isStale(id)) return;
             if (!settled) {
-              settle(false, closeCode);
+              settle({ ok: false, diag, code: Number(ev?.code || 0) });
               return;
             }
-            this.fail(localizedMessage(this.locale, 'network'), closeCode);
+            this.fail(localizedMessage(this.locale, 'network'), diag);
           },
         },
       });
@@ -522,23 +544,72 @@ export class CesareeRealtimeVoiceController {
         } catch {
           // ignore
         }
-        engine.stop();
-        return;
+        return { ok: false, diag: 'STALE' };
       }
 
       if (!liveSession) {
-        this.fail(localizedMessage(this.locale, 'timeout'), handshakeDiag);
-        return;
+        const res = await handshakePromise;
+        return { ok: false, diag: res.diag || 'WS-TIMEOUT', code: res.code };
       }
 
       this.session = liveSession;
-      const ok = this.setupComplete ? true : await handshakePromise;
+      const outcome = this.setupComplete ? { ok: true, diag: '' } : await handshakePromise;
+      if (!outcome.ok) {
+        try {
+          liveSession.close();
+        } catch {
+          // ignore
+        }
+        if (this.session === liveSession) this.session = null;
+      }
+      return outcome;
+    };
+
+    try {
+      let attemptResult = await openLiveSocket(tokenResp, false);
       if (this.isStale(id)) {
         this.stop();
         return;
       }
-      if (!ok) {
-        this.fail(localizedMessage(this.locale, 'unavailable'), handshakeDiag);
+
+      // Automatic single retry on handshake 1007/1008: request a fresh single-use token
+      // trying the next discovered live model (or minimal setup if only one model exists).
+      if (!attemptResult.ok && (attemptResult.code === 1008 || attemptResult.code === 1007)) {
+        const failedModel = String(tokenResp.model || '');
+        const useMinimal = !tokenResp.hasAlternateModels || attemptResult.code === 1007;
+        try {
+          const retryRes = await fetch('/api/live-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              locale: this.locale,
+              conversationId: this.conversationId || undefined,
+              pathname: params.pathname,
+              history: params.history.slice(-6),
+              excludeModels: tokenResp.hasAlternateModels && failedModel ? [failedModel] : [],
+            }),
+          });
+          const retryJson = await retryRes.json().catch(() => ({}));
+          if (!this.isStale(id) && retryRes.ok && retryJson.provider === 'realtime_audio' && retryJson.token) {
+            attemptResult = await openLiveSocket(retryJson, useMinimal);
+          }
+        } catch {
+          // Keep original attemptResult
+        }
+      }
+
+      if (this.isStale(id)) {
+        this.stop();
+        return;
+      }
+
+      if (!attemptResult.ok) {
+        this.fail(
+          attemptResult.diag === 'WS-TIMEOUT'
+            ? localizedMessage(this.locale, 'timeout')
+            : localizedMessage(this.locale, 'unavailable'),
+          attemptResult.diag
+        );
         return;
       }
 
@@ -547,8 +618,6 @@ export class CesareeRealtimeVoiceController {
       this.callbacks.onStatusChange('listening');
     } catch (err: any) {
       console.warn('[cesaree-voice] Failed to initialize realtime session:', {
-        apiVersion,
-        model,
         message: err?.message || String(err),
       });
       if (!this.isStale(id)) {

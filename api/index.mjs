@@ -1774,7 +1774,7 @@ function getAiEngineHealth() {
     deepseekConfigured: deepseekKey.length > 8 && !deepseekKey.includes("REPLACE_WITH"),
     deepseekModel: clean(process.env.DEEPSEEK_MODEL) || "deepseek-chat",
     geminiLiveConfigured: geminiKey.length > 8 && !geminiKey.includes("REPLACE_WITH"),
-    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || "gemini-4-live",
+    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || "gemini-2.5-flash-native-audio-preview-12-2025",
     geminiLiveApiVersion: clean(process.env.GEMINI_LIVE_API_VERSION) || "v1alpha"
   };
 }
@@ -6296,6 +6296,79 @@ var conciergeLiveRouter = createAsyncRouter();
 var tokenHits = /* @__PURE__ */ new Map();
 var toolHits = /* @__PURE__ */ new Map();
 var handoverHits = /* @__PURE__ */ new Map();
+var DEFAULT_FALLBACK_LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025";
+var MODEL_CACHE_TTL_MS = 10 * 60 * 1e3;
+var discoveredModelsCache = /* @__PURE__ */ new Map();
+function rankLiveModel(id) {
+  const m = id.toLowerCase();
+  if (m === "gemini-2.5-flash-native-audio-preview-12-2025") return 100;
+  if (m === "gemini-3.1-flash-live-preview") return 95;
+  if (m.includes("2.5-flash-native-audio-preview")) return 90;
+  if (m.includes("native-audio") && !m.includes("thinking")) return 85;
+  if (m.includes("native-audio")) return 80;
+  if (m.includes("3.1") && m.includes("live")) return 75;
+  if (m.includes("live") && !m.includes("2.0")) return 70;
+  if (m.includes("live")) return 60;
+  return 40;
+}
+async function fetchBidiModelsForVersion(apiKey, version) {
+  try {
+    const url = `https://generativelanguage.googleapis.com/${encodeURIComponent(version)}/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(4500) });
+    if (!resp.ok) return [];
+    const data = await resp.json().catch(() => ({}));
+    const list = Array.isArray(data?.models) ? data.models : [];
+    return list.filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("bidiGenerateContent")).map((m) => String(m.name || "").replace(/^models\//, "").trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+async function discoverSupportedLiveModels(apiKey, apiVersion) {
+  const cacheKey = `${apiVersion}:${apiKey.slice(-8)}`;
+  const cached = discoveredModelsCache.get(cacheKey);
+  if (cached && Date.now() - cached.fetchedAt < MODEL_CACHE_TTL_MS) {
+    return cached.models;
+  }
+  let models = await fetchBidiModelsForVersion(apiKey, apiVersion);
+  if (models.length === 0 && apiVersion !== "v1beta") {
+    models = await fetchBidiModelsForVersion(apiKey, "v1beta");
+  }
+  const uniqueSorted = Array.from(new Set(models)).sort((a, b) => {
+    const diff = rankLiveModel(b) - rankLiveModel(a);
+    return diff !== 0 ? diff : b.localeCompare(a);
+  });
+  if (uniqueSorted.length > 0) {
+    discoveredModelsCache.set(cacheKey, { fetchedAt: Date.now(), models: uniqueSorted });
+  }
+  return uniqueSorted;
+}
+async function resolveLiveModelForKey(apiKey, apiVersion, excludeModels) {
+  const envModel = cleanEnv(process.env.GEMINI_LIVE_MODEL).replace(/^models\//, "");
+  const excluded = new Set(excludeModels.map((m) => m.replace(/^models\//, "").toLowerCase()));
+  const discovered = await discoverSupportedLiveModels(apiKey, apiVersion);
+  if (discovered.length > 0) {
+    if (envModel && !excluded.has(envModel.toLowerCase())) {
+      const exact = discovered.find((m) => m.toLowerCase() === envModel.toLowerCase());
+      if (exact) {
+        return { model: exact, availableModels: discovered };
+      }
+      console.warn("[cesaree-voice] Configured GEMINI_LIVE_MODEL is not in key bidiGenerateContent catalog; auto-selecting supported model.", {
+        configured: envModel,
+        available: discovered
+      });
+    }
+    const nextCandidate = discovered.find((m) => !excluded.has(m.toLowerCase())) || discovered[0];
+    return { model: nextCandidate, availableModels: discovered };
+  }
+  const staticFallbacks = [
+    envModel && envModel !== "gemini-4-live" && envModel !== "gemini-2.0-flash-live-001" ? envModel : "",
+    DEFAULT_FALLBACK_LIVE_MODEL,
+    "gemini-3.1-flash-live-preview",
+    "gemini-2.5-flash-native-audio-preview-09-2025"
+  ].filter(Boolean);
+  const chosen = staticFallbacks.find((m) => !excluded.has(m.toLowerCase())) || DEFAULT_FALLBACK_LIVE_MODEL;
+  return { model: chosen, availableModels: staticFallbacks };
+}
 var ALLOWED_VOICE_TOOLS = /* @__PURE__ */ new Set([
   "search_accommodations",
   "check_availability_and_quote",
@@ -6390,7 +6463,8 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
     return;
   }
   const apiVersion = cleanEnv(process.env.GEMINI_LIVE_API_VERSION) || "v1alpha";
-  const liveModel = cleanEnv(process.env.GEMINI_LIVE_MODEL) || "gemini-4-live";
+  const excludeModels = Array.isArray(req.body?.excludeModels) ? req.body.excludeModels.map((x) => String(x || "").trim()).filter(Boolean).slice(0, 6) : [];
+  const { model: liveModel, availableModels } = await resolveLiveModelForKey(apiKey, apiVersion, excludeModels);
   const expireTime = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
   const newSessionExpireTime = new Date(Date.now() + 60 * 1e3).toISOString();
   try {
@@ -6439,6 +6513,9 @@ ${recentSummary}` : "",
       token: authToken.name,
       apiVersion,
       model: liveModel,
+      hasAlternateModels: availableModels.some(
+        (m) => m.toLowerCase() !== liveModel.toLowerCase() && !excludeModels.some((ex) => ex.toLowerCase() === m.toLowerCase())
+      ),
       voiceName: aiSettings.voiceName,
       speechRate: aiSettings.speechRate,
       voiceLanguages: aiSettings.voiceLanguages,

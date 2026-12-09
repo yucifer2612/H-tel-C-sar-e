@@ -272,7 +272,7 @@ export function getAiEngineHealth(): AiEngineHealth {
     deepseekConfigured: deepseekKey.length > 8 && !deepseekKey.includes('REPLACE_WITH'),
     deepseekModel: clean(process.env.DEEPSEEK_MODEL) || 'deepseek-chat',
     geminiLiveConfigured: geminiKey.length > 8 && !geminiKey.includes('REPLACE_WITH'),
-    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || 'gemini-4-live',
+    geminiLiveModel: clean(process.env.GEMINI_LIVE_MODEL) || 'gemini-2.5-flash-native-audio-preview-12-2025',
     geminiLiveApiVersion: clean(process.env.GEMINI_LIVE_API_VERSION) || 'v1alpha',
   };
 }
