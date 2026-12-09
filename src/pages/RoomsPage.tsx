@@ -51,11 +51,11 @@ export function RoomsPage() {
 
   return (
     <div className="pt-[64px] lg:pt-[76px]">
-      <section className="relative bg-[#18271F] text-[#F6F2EA] py-12 sm:py-16 lg:py-22 border-b border-[#D9B66B]/22 overflow-hidden">
+      <section className="relative bg-[#1B140E] text-[#F6F0E6] py-12 sm:py-16 lg:py-22 border-b border-[#DAB45F]/22 overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 sm:space-y-4">
-            <p className="text-xs text-[#D9B66B] font-medium">{t.brand.name} · Cherchell</p>
-            <h1 className="type-display text-[#F6F2EA]">{t.rooms.title}</h1>
+            <p className="text-xs text-[#DAB45F] font-medium">{t.brand.name} · Cherchell</p>
+            <h1 className="type-display text-[#F6F0E6]">{t.rooms.title}</h1>
             <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.rooms.subtitle}</p>
           </div>
           <button
@@ -63,7 +63,7 @@ export function RoomsPage() {
             onClick={() => setCompareOpen((v) => !v)}
             className="cs-btn-outline-light self-start md:self-auto shrink-0"
           >
-            <Columns2 className="w-4 h-4 text-[#D9B66B]" />
+            <Columns2 className="w-4 h-4 text-[#DAB45F]" />
             <span>{compareLabels.title}</span>
           </button>
         </div>
@@ -74,8 +74,8 @@ export function RoomsPage() {
           {/* Side-by-Side Comparison Matrix */}
           {compareOpen && (
             <div className="mb-12 border border-hairline-strong bg-surface-card cs-shadow-elevated overflow-hidden">
-              <div className="px-6 py-4 bg-[#18271F] text-[#F6F2EA] flex items-center justify-between">
-                <h2 className="font-serif text-lg text-[#D9B66B]">{compareLabels.title}</h2>
+              <div className="px-6 py-4 bg-[#1B140E] text-[#F6F0E6] flex items-center justify-between">
+                <h2 className="font-serif text-lg text-[#DAB45F]">{compareLabels.title}</h2>
                 <button
                   type="button"
                   onClick={() => setCompareOpen(false)}
@@ -164,7 +164,7 @@ export function RoomsPage() {
                 onClick={() => setFilter(k)}
                 className={`px-4 py-2 text-xs font-medium border rounded-[2px] cursor-pointer transition-colors ${
                   filter === k
-                    ? 'bg-cypress text-[#F6F2EA] border-cypress'
+                    ? 'bg-cypress text-[#F6F0E6] border-cypress'
                     : 'bg-surface-card text-iron-ink border-hairline hover:border-brass'
                 }`}
               >
@@ -196,7 +196,7 @@ export function RoomsPage() {
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       />
                       {bestPromo && showRates && (
-                        <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium">
+                        <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F0E6] text-xs font-medium">
                           {bestPromo.badgeText}
                         </span>
                       )}

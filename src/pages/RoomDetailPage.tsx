@@ -36,11 +36,11 @@ export function RoomDetailPage({ slug }: { slug: string }) {
 
   return (
     <div className="pt-[64px] lg:pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-10 sm:py-12 lg:py-16 border-b border-[#D4AF63]/20">
+      <section className="bg-[#221912] text-[#F7F4EE] py-10 sm:py-12 lg:py-16 border-b border-[#D8B15B]/20">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <AppLink
             to="/rooms"
-            className="inline-flex items-center gap-2 text-xs text-[#D4AF63] hover:underline py-1"
+            className="inline-flex items-center gap-2 text-xs text-[#D8B15B] hover:underline py-1"
           >
             <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
             <span>{t.rooms.backToRooms}</span>

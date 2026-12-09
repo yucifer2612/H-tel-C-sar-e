@@ -15,7 +15,7 @@ export function GalleryPage() {
 
   return (
     <div className="pt-[64px] lg:pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D4AF63]/20">
+      <section className="bg-[#221912] text-[#F7F4EE] py-12 sm:py-16 lg:py-20 border-b border-[#D8B15B]/20">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-3 sm:space-y-4">
           <h1 className="type-display text-[#F7F4EE]">{t.gallery.title}</h1>
           <p className="text-[#D4CEC2] max-w-[60ch] text-sm sm:text-base lg:text-lg leading-relaxed">{t.gallery.subtitle}</p>

@@ -57,7 +57,7 @@ export function MobileStickyBar() {
           animate={{ y: 0, opacity: 1 }}
           exit={prefersReduced ? { opacity: 0 } : { y: 16, opacity: 0 }}
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#121D17]/95 backdrop-blur-md border-t border-[#D9B66B]/26 shadow-[0_-10px_28px_rgba(8,14,11,0.34)] px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] no-print"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#121D17]/95 backdrop-blur-md border-t border-[#DAB45F]/26 shadow-[0_-10px_28px_rgba(9, 6, 4,0.34)] px-3.5 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] no-print"
         >
           <div className="max-w-lg mx-auto flex items-center gap-2">
             {/* 1. Primary Action: Réserver */}
@@ -76,10 +76,10 @@ export function MobileStickyBar() {
               data-testid="mobile-bar-concierge"
               onClick={() => openConcierge('chat')}
               aria-label={t.concierge.title}
-              className="h-10 px-3.5 border border-[#D9B66B]/42 bg-[#18271F]/85 hover:border-[#D9B66B] text-[#F6F2EA] text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] transition-colors cursor-pointer shrink-0"
+              className="h-10 px-3.5 border border-[#DAB45F]/42 bg-[#1B140E]/85 hover:border-[#DAB45F] text-[#F6F0E6] text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] transition-colors cursor-pointer shrink-0"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B] shrink-0" aria-hidden="true" />
-              <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B] shrink-0" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DAB45F] shrink-0" aria-hidden="true" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#DAB45F] shrink-0" aria-hidden="true" />
               <span>{conciergeLabel}</span>
             </button>
 
@@ -89,7 +89,7 @@ export function MobileStickyBar() {
                 href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                 data-testid="mobile-bar-phone"
                 aria-label={t.contact.phoneLabel}
-                className="w-10 h-10 inline-flex items-center justify-center border border-[#F6F2EA]/24 hover:border-[#D9B66B] text-[#D9B66B] rounded-[2px] transition-colors shrink-0"
+                className="w-10 h-10 inline-flex items-center justify-center border border-[#F6F0E6]/24 hover:border-[#DAB45F] text-[#DAB45F] rounded-[2px] transition-colors shrink-0"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
               </a>
@@ -98,7 +98,7 @@ export function MobileStickyBar() {
                 to="/contact"
                 data-testid="mobile-bar-phone"
                 aria-label={t.nav.contact}
-                className="w-10 h-10 inline-flex items-center justify-center border border-[#F6F2EA]/24 hover:border-[#D9B66B] text-[#D9B66B] rounded-[2px] transition-colors shrink-0"
+                className="w-10 h-10 inline-flex items-center justify-center border border-[#F6F0E6]/24 hover:border-[#DAB45F] text-[#DAB45F] rounded-[2px] transition-colors shrink-0"
               >
                 <Phone className="w-4 h-4" aria-hidden="true" />
               </AppLink>

@@ -79,18 +79,18 @@ export function AdminCopilotDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex justify-end bg-[#0C1410]/45 backdrop-blur-[2px]" onClick={onClose}>
+    <div className="fixed inset-0 z-[90] flex justify-end bg-[#0B0805]/45 backdrop-blur-[2px]" onClick={onClose}>
       <aside
         role="dialog"
         aria-label="Copilote Exécutif Hôtel Césarée"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-[#FCFBF7] border-s border-[#DCD3C2] shadow-2xl h-full flex flex-col"
+        className="w-full max-w-md bg-[#FBF7F0] border-s border-[#DCD3C2] shadow-2xl h-full flex flex-col"
       >
-        <div className="px-5 py-4 bg-[#18271F] text-[#F6F2EA] border-b border-[#D9B66B]/25 flex items-center justify-between">
+        <div className="px-5 py-4 bg-[#1B140E] text-[#F6F0E6] border-b border-[#DAB45F]/25 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#D9B66B]" />
+            <Sparkles className="w-4 h-4 text-[#DAB45F]" />
             <div>
-              <p className="font-serif text-sm text-[#F6F2EA]">Copilote Exécutif PMS</p>
+              <p className="font-serif text-sm text-[#F6F0E6]">Copilote Exécutif PMS</p>
               <p className="text-[11px] text-[#C9C1B3]">Connecté en direct à la base Hôtel Césarée</p>
             </div>
           </div>
@@ -116,7 +116,7 @@ export function AdminCopilotDrawer({
                     key={q}
                     type="button"
                     onClick={() => void ask(q)}
-                    className="w-full text-start px-3.5 py-2.5 text-xs bg-white border border-[#E5DED0] hover:border-[#9F7C38] text-[#161513] rounded-[2px] cursor-pointer transition-colors"
+                    className="w-full text-start px-3.5 py-2.5 text-xs bg-white border border-[#E5DED0] hover:border-[#946D26] text-[#161513] rounded-[2px] cursor-pointer transition-colors"
                   >
                     {q}
                   </button>
@@ -129,7 +129,7 @@ export function AdminCopilotDrawer({
                 <div
                   className={`max-w-[92%] px-3.5 py-2.5 text-xs leading-relaxed space-y-1 rounded-[2px] ${
                     m.role === 'user'
-                      ? 'bg-[#18271F] text-[#F6F2EA]'
+                      ? 'bg-[#1B140E] text-[#F6F0E6]'
                       : 'bg-white border border-[#E5DED0] text-[#161513]'
                   }`}
                 >
@@ -142,7 +142,7 @@ export function AdminCopilotDrawer({
                       onNavigate(m.suggestedModule!);
                       onClose();
                     }}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#9F7C38] hover:underline cursor-pointer"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#946D26] hover:underline cursor-pointer"
                   >
                     <span>Ouvrir le module concerné</span>
                     <ArrowUpRight className="w-3 h-3" />
@@ -153,7 +153,7 @@ export function AdminCopilotDrawer({
           )}
           {loading && (
             <div className="inline-flex items-center gap-2 text-xs text-stone-500">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9F7C38]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#946D26]" />
               Analyse en cours…
             </div>
           )}
@@ -177,7 +177,7 @@ export function AdminCopilotDrawer({
             type="submit"
             disabled={!input.trim() || loading}
             aria-label="Envoyer"
-            className="p-2 bg-[#18271F] text-[#D9B66B] rounded-[2px] disabled:opacity-40 cursor-pointer"
+            className="p-2 bg-[#1B140E] text-[#DAB45F] rounded-[2px] disabled:opacity-40 cursor-pointer"
           >
             <Send className="w-4 h-4" />
           </button>

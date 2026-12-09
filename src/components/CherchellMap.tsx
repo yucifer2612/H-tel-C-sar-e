@@ -374,7 +374,7 @@ export function CherchellMap({
           [active.position.lat, active.position.lng],
         ],
         {
-          color: styleMode === 'satellite' ? '#F0D693' : '#9F7C38',
+          color: styleMode === 'satellite' ? '#F0D693' : '#946D26',
           weight: 2,
           opacity: 0.85,
           dashArray: '5 7',
@@ -455,15 +455,15 @@ export function CherchellMap({
   return (
     <div
       data-testid="cherchell-map"
-      className="border border-hairline-strong bg-surface-card cs-shadow-elevated overflow-hidden rounded-[2px]"
+      className="relative z-0 isolate border border-hairline-strong bg-surface-card cs-shadow-elevated overflow-hidden rounded-[2px]"
     >
       {/* Executive Deep Cypress Top Chrome */}
-      <div className="px-3 sm:px-4 py-2.5 bg-[#18271F] text-[#F6F2EA] border-b border-[#D9B66B]/28 flex flex-wrap items-center justify-between gap-2">
+      <div className="px-3 sm:px-4 py-2.5 bg-[#1B140E] text-[#F6F0E6] border-b border-[#DAB45F]/28 flex flex-wrap items-center justify-between gap-2">
         {/* Segmented Cartography Style Switcher */}
         <div
           role="group"
           aria-label="Style de carte"
-          className="inline-flex items-center p-0.5 bg-[#0F1B15] border border-[#D9B66B]/28 rounded-[2px]"
+          className="inline-flex items-center p-0.5 bg-[#100B08] border border-[#DAB45F]/28 rounded-[2px]"
         >
           {(
             [
@@ -479,7 +479,7 @@ export function CherchellMap({
               onClick={() => setStyleMode(mode)}
               className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-medium rounded-[1px] transition-colors cursor-pointer ${
                 styleMode === mode
-                  ? 'bg-[#D9B66B] text-[#0F1914] font-semibold shadow-sm'
+                  ? 'bg-[#DAB45F] text-[#110C08] font-semibold shadow-sm'
                   : 'text-[#D6CFC2] hover:text-[#FAF6EE]'
               }`}
             >
@@ -500,9 +500,9 @@ export function CherchellMap({
             }}
             title={t.location.centerHotel}
             aria-label={t.location.centerHotel}
-            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#D9B66B] border border-[#F6F2EA]/16 hover:border-[#D9B66B]/55 bg-[#122019] rounded-[2px] transition-colors cursor-pointer"
+            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#DAB45F] border border-[#F6F0E6]/16 hover:border-[#DAB45F]/55 bg-[#140F0A] rounded-[2px] transition-colors cursor-pointer"
           >
-            <Crosshair className="w-3.5 h-3.5 text-[#D9B66B]" />
+            <Crosshair className="w-3.5 h-3.5 text-[#DAB45F]" />
             <span className="hidden xl:inline">{t.location.centerHotel}</span>
           </button>
 
@@ -511,9 +511,9 @@ export function CherchellMap({
             onClick={fitAllLandmarks}
             title={labels.overview}
             aria-label={labels.overview}
-            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#D9B66B] border border-[#F6F2EA]/16 hover:border-[#D9B66B]/55 bg-[#122019] rounded-[2px] transition-colors cursor-pointer"
+            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#DAB45F] border border-[#F6F0E6]/16 hover:border-[#DAB45F]/55 bg-[#140F0A] rounded-[2px] transition-colors cursor-pointer"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-[#D9B66B]" />
+            <Maximize2 className="w-3.5 h-3.5 text-[#DAB45F]" />
             <span className="hidden 2xl:inline">{labels.overview}</span>
           </button>
 
@@ -523,9 +523,9 @@ export function CherchellMap({
             disabled={locating}
             title={t.location.myLocation}
             aria-label={t.location.myLocation}
-            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#D9B66B] border border-[#F6F2EA]/16 hover:border-[#D9B66B]/55 bg-[#122019] rounded-[2px] transition-colors cursor-pointer disabled:opacity-45"
+            className="h-8 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EAE3D5] hover:text-[#DAB45F] border border-[#F6F0E6]/16 hover:border-[#DAB45F]/55 bg-[#140F0A] rounded-[2px] transition-colors cursor-pointer disabled:opacity-45"
           >
-            <LocateFixed className={`w-3.5 h-3.5 text-[#D9B66B] ${locating ? 'animate-pulse' : ''}`} />
+            <LocateFixed className={`w-3.5 h-3.5 text-[#DAB45F] ${locating ? 'animate-pulse' : ''}`} />
             <span className="hidden md:inline">{t.location.myLocation}</span>
           </button>
 
@@ -533,7 +533,7 @@ export function CherchellMap({
             href={buildHotelNavigationUrl(userPos)}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-8 px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold bg-gradient-to-b from-[#E2C176] to-[#CFA854] text-[#0F1914] hover:brightness-105 rounded-[2px] transition-all"
+            className="h-8 px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold bg-gradient-to-b from-[#E2C176] to-[#CFA854] text-[#110C08] hover:brightness-105 rounded-[2px] transition-all"
           >
             <Navigation className="w-3.5 h-3.5 shrink-0" />
             <span className="sm:hidden">{labels.routeShort}</span>
@@ -543,30 +543,30 @@ export function CherchellMap({
       </div>
 
       {/* Interactive Cartographic Canvas */}
-      <div className={`relative w-full ${heightClass} overflow-hidden bg-[#E5DEC9] dark:bg-[#111C16] ${paneFilterClass}`}>
+      <div className={`relative w-full ${heightClass} overflow-hidden bg-[#E5DEC9] dark:bg-[#120D09] ${paneFilterClass}`}>
         <div ref={containerRef} className="w-full h-full z-0" />
 
         {/* Subtle Inner Architectural Brass Vignette Border */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[400] shadow-[inset_0_0_0_1px_rgba(24,39,31,0.12),inset_0_18px_28px_-22px_rgba(15,25,20,0.45)]"
+          className="pointer-events-none absolute inset-0 z-[400] shadow-[inset_0_0_0_1px_rgba(27, 20, 14,0.12),inset_0_18px_28px_-22px_rgba(17, 12, 8,0.45)]"
         />
 
         {/* Top-Start Editorial Compass & Atlas Badge */}
-        <div className="pointer-events-none absolute top-3 start-3 z-[410] inline-flex items-center gap-2 px-2.5 py-1.5 bg-[#18271F]/90 text-[#FAF6EE] border border-[#D9B66B]/38 backdrop-blur-md rounded-[2px] shadow-md">
-          <Compass className="w-3.5 h-3.5 text-[#D9B66B] shrink-0" aria-hidden="true" />
+        <div className="pointer-events-none absolute top-3 start-3 z-[410] inline-flex items-center gap-2 px-2.5 py-1.5 bg-[#1B140E]/90 text-[#FAF6EE] border border-[#DAB45F]/38 backdrop-blur-md rounded-[2px] shadow-md">
+          <Compass className="w-3.5 h-3.5 text-[#DAB45F] shrink-0" aria-hidden="true" />
           <span className="text-[10px] font-medium tracking-[0.14em] uppercase leading-none">
             {labels.atlasTag}
           </span>
         </div>
 
         {/* Custom Architectural Zoom Controls (Top-End) */}
-        <div className="absolute top-3 end-3 z-[410] flex flex-col border border-[#D9B66B]/40 bg-[#18271F]/92 backdrop-blur-md rounded-[2px] overflow-hidden shadow-lg">
+        <div className="absolute top-3 end-3 z-[410] flex flex-col border border-[#DAB45F]/40 bg-[#1B140E]/92 backdrop-blur-md rounded-[2px] overflow-hidden shadow-lg">
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn()}
             aria-label="Zoom +"
-            className="w-8 h-8 flex items-center justify-center text-[#FAF6EE] hover:bg-[#D9B66B] hover:text-[#0F1914] border-b border-[#D9B66B]/25 transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-[#FAF6EE] hover:bg-[#DAB45F] hover:text-[#110C08] border-b border-[#DAB45F]/25 transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
@@ -574,7 +574,7 @@ export function CherchellMap({
             type="button"
             onClick={() => mapRef.current?.zoomOut()}
             aria-label="Zoom −"
-            className="w-8 h-8 flex items-center justify-center text-[#FAF6EE] hover:bg-[#D9B66B] hover:text-[#0F1914] transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center text-[#FAF6EE] hover:bg-[#DAB45F] hover:text-[#110C08] transition-colors cursor-pointer"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
@@ -583,15 +583,15 @@ export function CherchellMap({
         {/* Minimal Legal Attribution Badge */}
         <div
           dir="ltr"
-          className="absolute bottom-2.5 end-2.5 z-[410] px-2 py-0.5 text-[10px] bg-[#FAF7F2]/88 dark:bg-[#14211A]/88 text-[#46423A] dark:text-[#CFC7B8] border border-[#18271F]/12 backdrop-blur-sm rounded-[2px] pointer-events-none"
+          className="absolute bottom-2.5 end-2.5 z-[410] px-2 py-0.5 text-[10px] bg-[#FAF7F2]/88 dark:bg-[#150F0B]/88 text-[#46423A] dark:text-[#CFC7B8] border border-[#1B140E]/12 backdrop-blur-sm rounded-[2px] pointer-events-none"
         >
           {attributionText}
         </div>
 
         {/* Subtle Shimmer Indicator Until Initial Tiles Arrive */}
         {!tileCountLoaded && (
-          <div className="pointer-events-none absolute inset-0 z-[405] flex items-center justify-center bg-[#EAE3D3]/65 dark:bg-[#111C16]/65">
-            <span className="px-3 py-1.5 text-xs font-serif bg-[#18271F] text-[#D9B66B] border border-[#D9B66B]/35">
+          <div className="pointer-events-none absolute inset-0 z-[405] flex items-center justify-center bg-[#EAE3D3]/65 dark:bg-[#120D09]/65">
+            <span className="px-3 py-1.5 text-xs font-serif bg-[#1B140E] text-[#DAB45F] border border-[#DAB45F]/35">
               Cherchell…
             </span>
           </div>
@@ -643,13 +643,13 @@ export function CherchellMap({
                 onClick={() => selectPlace(place.id)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border rounded-[2px] transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#18271F] text-[#FAF6EE] border-[#18271F] dark:border-[#D9B66B]'
+                    ? 'bg-[#1B140E] text-[#FAF6EE] border-[#1B140E] dark:border-[#DAB45F]'
                     : 'bg-surface-card text-iron-ink border-hairline hover:border-brass'
                 }`}
               >
                 <span
                   className={`text-[10px] font-semibold tabular-nums ${
-                    active ? 'text-[#D9B66B]' : 'text-brass'
+                    active ? 'text-[#DAB45F]' : 'text-brass'
                   }`}
                 >
                   {isHotel ? '★' : LANDMARK_INDEX[place.id]}
@@ -665,7 +665,7 @@ export function CherchellMap({
       <div className="px-4 py-3.5 border-t border-hairline bg-alabaster flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] bg-[#18271F] text-[#D9B66B] rounded-[2px]">
+            <span className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] bg-[#1B140E] text-[#DAB45F] rounded-[2px]">
               {activePlace.id === 'hotel-cesaree'
                 ? labels.categories.hotel
                 : `${LANDMARK_INDEX[activePlace.id]} · ${labels.categories[activePlace.category]}`}

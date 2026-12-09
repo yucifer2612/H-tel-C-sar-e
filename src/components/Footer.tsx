@@ -22,7 +22,7 @@ export function Footer() {
 
   return (
     <footer
-      className={`bg-[#18271F] text-[#F6F2EA] border-t border-[#D9B66B]/22 ${
+      className={`bg-[#1B140E] text-[#F6F0E6] border-t border-[#DAB45F]/22 ${
         needsBottomBarSpace ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0' : ''
       }`}
     >
@@ -45,30 +45,30 @@ export function Footer() {
 
           {/* House Navigation */}
           <div className="md:col-span-2 space-y-4">
-            <h3 className="font-serif text-base text-[#D4AF63]">{t.footer.exploreTitle}</h3>
+            <h3 className="font-serif text-base text-[#D8B15B]">{t.footer.exploreTitle}</h3>
             <ul className="space-y-2.5 text-sm text-[#F7F4EE]/82">
               <li>
-                <AppLink to="/heritage" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/heritage" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.story}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/rooms" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/rooms" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.rooms}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/dining" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/dining" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.dining}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/events" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/events" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.events}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/gallery" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/gallery" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.gallery}
                 </AppLink>
               </li>
@@ -77,20 +77,20 @@ export function Footer() {
 
           {/* Guest Links */}
           <div className="md:col-span-2 space-y-4">
-            <h3 className="font-serif text-base text-[#D4AF63]">{t.footer.guestTitle}</h3>
+            <h3 className="font-serif text-base text-[#D8B15B]">{t.footer.guestTitle}</h3>
             <ul className="space-y-2.5 text-sm text-[#F7F4EE]/82">
               <li>
-                <AppLink to="/booking" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/booking" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.reserve}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/contact" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/contact" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.contact}
                 </AppLink>
               </li>
               <li>
-                <AppLink to="/policies" className="hover:text-[#D4AF63] transition-colors">
+                <AppLink to="/policies" className="hover:text-[#D8B15B] transition-colors">
                   {t.nav.policies}
                 </AppLink>
               </li>
@@ -98,7 +98,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={replayIntro}
-                  className="inline-flex items-center gap-1.5 text-[#C8C1B4] hover:text-[#D4AF63] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[#C8C1B4] hover:text-[#D8B15B] transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{replayLabel}</span>
@@ -107,7 +107,7 @@ export function Footer() {
               <li>
                 <AppLink
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 text-[#C8C1B4] hover:text-[#D4AF63] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[#C8C1B4] hover:text-[#D8B15B] transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.nav.adminLink}</span>
@@ -118,32 +118,32 @@ export function Footer() {
 
           {/* Verified Contact Details */}
           <div className="md:col-span-3 space-y-4">
-            <h3 className="font-serif text-base text-[#D4AF63]">{t.footer.contactTitle}</h3>
+            <h3 className="font-serif text-base text-[#D8B15B]">{t.footer.contactTitle}</h3>
             <ul className="space-y-3 text-sm text-[#F7F4EE]/85">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#D4AF63] shrink-0 mt-1" aria-hidden="true" />
+                <MapPin className="w-4 h-4 text-[#D8B15B] shrink-0 mt-1" aria-hidden="true" />
                 <span>{pick(settings.address)}</span>
               </li>
               {settings.phone && (
                 <li className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#D4AF63] shrink-0" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-[#D8B15B] shrink-0" aria-hidden="true" />
                   <a
                     href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                     dir="ltr"
-                    className="hover:text-[#D4AF63] transition-colors tabular-nums"
+                    className="hover:text-[#D8B15B] transition-colors tabular-nums"
                   >
                     {settings.phone}
                   </a>
                 </li>
               )}
               <li className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-[#D4AF63] shrink-0 mt-1" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[#D8B15B] shrink-0 mt-1" aria-hidden="true" />
                 {settings.email ? (
-                  <a href={`mailto:${settings.email}`} className="hover:text-[#D4AF63] transition-colors">
+                  <a href={`mailto:${settings.email}`} className="hover:text-[#D8B15B] transition-colors">
                     {settings.email}
                   </a>
                 ) : (
-                  <AppLink to="/contact" className="text-[#C8C1B4] hover:text-[#D4AF63] transition-colors">
+                  <AppLink to="/contact" className="text-[#C8C1B4] hover:text-[#D8B15B] transition-colors">
                     {t.contact.formTitle}
                   </AppLink>
                 )}
@@ -157,7 +157,7 @@ export function Footer() {
                     href={settings.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#D4AF63] transition-colors"
+                    className="hover:text-[#D8B15B] transition-colors"
                   >
                     Facebook
                   </a>
@@ -167,7 +167,7 @@ export function Footer() {
                     href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[#D4AF63] transition-colors"
+                    className="hover:text-[#D8B15B] transition-colors"
                   >
                     Instagram
                   </a>

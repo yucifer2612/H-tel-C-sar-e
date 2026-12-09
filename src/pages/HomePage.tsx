@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Calendar, Check, MapPin, Minus, Plus, Sparkles, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, Check, MapPin, Minus, Plus, Sparkles, Users } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CherchellMap } from '../components/CherchellMap';
 import { CherchellWeatherBadge } from '../components/CherchellWeatherBadge';
@@ -36,7 +36,8 @@ export function HomePage() {
   const [calOpen, setCalOpen] = useState(false);
   const calRef = useRef<HTMLDivElement>(null);
 
-  const [heroView, setHeroView] = useState<'night' | 'day'>('night');
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [activeChapter, setActiveChapter] = useState(2);
   const [roomFilter, setRoomFilter] = useState<'all' | 'balcony' | 'double' | 'twin' | 'family'>('all');
   const [roomPhotoChoice, setRoomPhotoChoice] = useState<Record<string, string>>({});
@@ -95,16 +96,82 @@ export function HomePage() {
   const cafeVenue = diningVenues.find((d) => d.venueType === 'cafe') || diningVenues[1];
   const nights = calculateNights(checkIn, checkOut);
 
-  const heroMainImg = heroView === 'night' ? '/images/facade-night.jpg' : '/images/balcony-lighthouse-view.jpg';
-  const heroInsetImg = heroView === 'night' ? '/images/balcony-lighthouse-view.jpg' : '/images/facade-night.jpg';
-  const heroMainMeta = getHotelImageWebpSources(heroMainImg);
-  const heroMainFocal = getHotelImageFocalClass(heroMainImg, 'hero');
+  const HERO_DURATION_MS = 7200;
+  const heroSlides = [
+    {
+      id: 'facade',
+      num: '01',
+      img: '/images/facade-night.jpg',
+      focal: 'object-[56%_36%] sm:object-[54%_34%] lg:object-[58%_30%]',
+      label:
+        locale === 'ar'
+          ? 'الواجهة التاريخية'
+          : locale === 'en'
+            ? 'Historic Facade'
+            : 'Façade Historique',
+      caption:
+        locale === 'ar'
+          ? 'معمار شرشال المضيء ليلاً'
+          : locale === 'en'
+            ? 'Illuminated arches · Night'
+            : 'Arches illuminées · Nuit',
+    },
+    {
+      id: 'balcony',
+      num: '02',
+      img: '/images/balcony-lighthouse-view.jpg',
+      focal: 'object-center',
+      label:
+        locale === 'ar'
+          ? 'الشرفات والمنارة'
+          : locale === 'en'
+            ? 'Balconies & Lighthouse'
+            : 'Balcons & Phare',
+      caption:
+        locale === 'ar'
+          ? 'إطلالة على البحر المتوسط'
+          : locale === 'en'
+            ? 'Mediterranean horizon'
+            : 'Horizon méditerranéen',
+    },
+    {
+      id: 'rooms',
+      num: '03',
+      img: '/images/room-family-triple.jpg',
+      focal: 'object-[50%_58%]',
+      label:
+        locale === 'ar'
+          ? 'الغرف والسكينة'
+          : locale === 'en'
+            ? 'Rooms & Serenity'
+            : 'Chambres & Quiétude',
+      caption:
+        locale === 'ar'
+          ? 'تجديد معاصر · 2024'
+          : locale === 'en'
+            ? 'Restored comfort · 2024'
+            : 'Réhabilitation · 2024',
+    },
+  ] as const;
 
-  const heroSwitchLabels = {
-    fr: { night: 'Façade historique · Nuit', day: 'Balcons · Phare & Mer', view: 'Voir' },
-    en: { night: 'Historic Facade · Night', day: 'Balconies · Lighthouse & Sea', view: 'View' },
-    ar: { night: 'الواجهة التاريخية · ليلاً', day: 'الشرفات · المنارة والبحر', view: 'عرض' },
-  }[locale];
+  useEffect(() => {
+    if (prefersReduced || heroPaused || calOpen) return;
+    const id = window.setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % heroSlides.length);
+    }, HERO_DURATION_MS);
+    return () => window.clearInterval(id);
+  }, [prefersReduced, heroPaused, calOpen, heroSlides.length]);
+
+  const activeSlide = heroSlides[heroIdx] || heroSlides[0];
+  const heroMainImg = activeSlide.img;
+  const heroMainMeta = getHotelImageWebpSources(heroMainImg);
+  const heroMainFocal = activeSlide.focal || getHotelImageFocalClass(heroMainImg, 'hero');
+  const isRtl = locale === 'ar';
+
+  const isDefaultFrHeadline =
+    locale === 'fr' && heroHeadline.replace(/’/g, "'").trim().toLowerCase() === "l'héritage de césarée";
+  const isDefaultEnHeadline =
+    locale === 'en' && heroHeadline.trim().toLowerCase() === 'the heritage of césarée';
 
   const diningEyebrow =
     locale === 'ar'
@@ -125,21 +192,27 @@ export function HomePage() {
   return (
     <div>
       {/* ===================================================================
-          1. CINEMATIC PALACE HERO — DAY & NIGHT CHERCHELL DIALOGUE
+          1. CINEMATIC PALACE HERO — LIVING 3-SCENE MONOGRAPH OF CÉSARÉE
          =================================================================== */}
       <section
         data-testid="hero-section"
-        className="relative min-h-[78svh] sm:min-h-[84svh] lg:min-h-[92vh] flex flex-col justify-between bg-[#0F1914] text-[#F6F2EA]"
+        onMouseEnter={() => setHeroPaused(true)}
+        onMouseLeave={() => setHeroPaused(false)}
+        className="relative min-h-[86svh] sm:min-h-[88svh] lg:min-h-[90vh] lg:max-h-[1040px] flex flex-col justify-between bg-[#0E0A07] text-[#FAF4E8]"
       >
+        {/* Full-Bleed Atmospheric Photography with Slow Ken Burns Breath */}
         <div className="absolute inset-0 overflow-hidden">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="sync">
             <motion.picture
-              key={heroMainImg}
-              initial={prefersReduced ? false : { opacity: 0.45, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0.35 }}
-              transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-              className="block w-full h-full"
+              key={activeSlide.id}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 1.07 }}
+              animate={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1.01 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0 }}
+              transition={{
+                opacity: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+                scale: { duration: HERO_DURATION_MS / 1000 + 0.6, ease: 'easeOut' },
+              }}
+              className="absolute inset-0 block w-full h-full will-change-transform"
             >
               {heroMainMeta && (
                 <source
@@ -150,7 +223,7 @@ export function HomePage() {
               )}
               <img
                 src={heroMainImg}
-                alt={t.brand.name}
+                alt={`${t.brand.name} — ${activeSlide.label}`}
                 width={heroMainMeta?.width || 1024}
                 height={heroMainMeta?.height || 682}
                 loading="eager"
@@ -161,165 +234,272 @@ export function HomePage() {
             </motion.picture>
           </AnimatePresence>
 
-          {/* Mobile Vertical Scrim: lets illuminated architecture breathe above while anchoring crisp ivory contrast below */}
+          {/* Subtle Warm Amber-Espresso Top Vignette (keeps transparent Navbar crisp without darkening the facade) */}
           <div
             aria-hidden="true"
-            className="lg:hidden absolute inset-0 bg-gradient-to-b from-[#0A120E]/72 via-[#0F1914]/30 to-[#0F1914]/96"
-          />
-          <div
-            aria-hidden="true"
-            className="lg:hidden absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0F1914] via-[#0F1914]/76 to-transparent"
+            className="absolute inset-x-0 top-0 h-32 sm:h-40 bg-gradient-to-b from-[#0A0704]/80 via-[#0C0805]/34 to-transparent"
           />
 
-          {/* Desktop Editorial Directional Scrim (mirrors cleanly in Arabic RTL) */}
+          {/* Restrained Start-Side Editorial Scrim (preserves full luminous brilliance of the hotel facade on desktop) */}
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#0C1410]/92 via-[#121F18]/64 to-[#0F1914]/26"
+            className="hidden lg:block absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-[#0C0805]/78 via-[#0E0A07]/30 to-transparent"
+          />
+
+          {/* Deep Velvet Bottom Plinth Gradient */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-[70%] sm:h-[64%] lg:h-[58%] bg-gradient-to-t from-[#110C08] via-[#110C08]/58 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute inset-0 bg-gradient-to-t from-[#0F1914] via-transparent to-[#0F1914]/48"
+            className="lg:hidden absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-[#110C08]/95 via-[#110C08]/68 to-transparent"
           />
+
+          {/* Subtle Warm Monograph Perimeter Hairline Frame (echoes the entrance portal doors seamlessly) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-x-6 xl:inset-x-10 top-[76px] bottom-[68px] border-t border-x border-[#DAB45F]/20 pointer-events-none"
+          >
+            <span className="absolute -top-px -left-px w-3 h-3 border-t border-l border-[#DAB45F]/65" />
+            <span className="absolute -top-px -right-px w-3 h-3 border-t border-r border-[#DAB45F]/65" />
+          </div>
         </div>
 
-        <div className="h-[64px] lg:h-[88px] shrink-0" />
+        {/* Breathing Architectural Sky / Facade Stage */}
+        <div className="relative z-10 h-[26svh] min-h-[145px] sm:h-[28svh] lg:h-[27vh] lg:min-h-[168px] shrink-0 flex items-start justify-end max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-14 pt-[80px] lg:pt-[96px] pointer-events-none">
+          <div className="hidden lg:inline-flex items-center gap-2.5 text-[10.5px] font-medium tracking-[0.22em] uppercase text-[#EFE4D0]/82">
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#DAB45F]" aria-hidden="true" />
+            <span dir="ltr" className="tabular-nums">CA. 1910 — 2024</span>
+          </div>
+        </div>
 
-        {/* Main Editorial Composition */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12 pt-14 pb-6 sm:py-12 lg:py-16 grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-12 items-end">
+        {/* Lower Editorial Stage: Monumental Typography + Feather-Light 3-Plate Filmstrip */}
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-14 pb-6 sm:pb-8 lg:pb-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-end">
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+            initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            className="xl:col-span-7 space-y-4 sm:space-y-5 lg:space-y-6"
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 xl:col-span-8 space-y-4 sm:space-y-5"
           >
-            <div className="inline-flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs lg:text-sm text-[#D9B66B] font-medium">
-              <span className="w-7 sm:w-10 h-[1px] bg-[#D9B66B] shrink-0" aria-hidden="true" />
-              <span>{t.hero.placeNote}</span>
+            <div className="inline-flex items-center gap-2.5 sm:gap-3 text-[10.5px] sm:text-[11.5px] text-[#E6C577] font-medium tracking-[0.2em] uppercase">
+              <span className="w-6 sm:w-9 h-[1px] bg-[#DAB45F] shrink-0" aria-hidden="true" />
+              <span className={isRtl ? 'tracking-normal text-xs' : ''}>{t.hero.placeNote}</span>
             </div>
 
-            <h1 className="type-display text-[#F6F2EA] max-w-[14ch] drop-shadow-[0_4px_22px_rgba(0,0,0,0.42)]">
-              {heroHeadline}
+            <h1
+              className={`font-display font-normal text-[#FCF8F0] drop-shadow-[0_6px_28px_rgba(0,0,0,0.52)] ${
+                isRtl
+                  ? 'text-[clamp(2.35rem,5.4vw,4.6rem)] leading-[1.2]'
+                  : 'text-[clamp(2.55rem,5.6vw,5rem)] leading-[0.98] tracking-[-0.02em]'
+              }`}
+            >
+              {isDefaultFrHeadline ? (
+                <>
+                  <span className="block">L’Héritage</span>
+                  <span className="block italic text-[#EED492] font-normal mt-0.5">de Césarée</span>
+                </>
+              ) : isDefaultEnHeadline ? (
+                <>
+                  <span className="block">The Heritage</span>
+                  <span className="block italic text-[#EED492] font-normal mt-0.5">of Césarée</span>
+                </>
+              ) : (
+                heroHeadline
+              )}
             </h1>
 
-            <p className="text-[0.95rem] sm:text-base lg:text-lg text-[#EAE4D8]/95 max-w-[42ch] sm:max-w-[54ch] leading-[1.6] sm:leading-relaxed">
+            <p className="text-[0.94rem] sm:text-[1.02rem] lg:text-[1.08rem] text-[#F1E8D9]/90 max-w-[46ch] leading-[1.64] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
               {heroSubheadline}
             </p>
 
-            {/* Balanced Mobile & Editorial Desktop CTAs */}
-            <div className="pt-1.5 sm:pt-2 grid grid-cols-1 min-[350px]:grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-4">
+            {/* Restrained Palace CTAs */}
+            <div className="pt-2 flex flex-wrap items-center gap-3.5 sm:gap-6">
               <AppLink
                 to="/booking"
                 data-testid="hero-book-cta"
-                className="cs-btn-brass min-h-[44px] py-2.5 px-3.5 sm:py-[0.85rem] sm:px-[1.8rem] text-[13px] sm:text-sm text-center"
+                className="cs-btn-brass min-h-[46px] px-6 sm:px-8 py-3 text-[13px] sm:text-sm"
               >
                 {t.hero.ctaBook}
               </AppLink>
               <AppLink
                 to="/heritage"
                 data-testid="hero-story-cta"
-                className="cs-btn-outline-light min-h-[44px] py-2.5 px-3.5 sm:py-[0.82rem] sm:px-[1.7rem] text-[13px] sm:text-sm text-center"
+                className="group inline-flex items-center gap-2.5 min-h-[44px] py-2 text-[13px] sm:text-sm font-medium text-[#FAF4E8] hover:text-[#EED492] border-b border-[#DAB45F]/55 hover:border-[#EED492] transition-colors"
               >
-                {t.hero.ctaStory}
+                <span>{t.hero.ctaStory}</span>
+                {isRtl ? (
+                  <ArrowLeft className="w-4 h-4 text-[#DAB45F] transition-transform duration-200 group-hover:-translate-x-1" />
+                ) : (
+                  <ArrowRight className="w-4 h-4 text-[#DAB45F] transition-transform duration-200 group-hover:translate-x-1" />
+                )}
               </AppLink>
             </div>
+          </motion.div>
 
-            {/* Subtle Perspective Switcher */}
-            <div className="pt-1 sm:pt-3 flex flex-wrap items-center gap-2">
-              {(
-                [
-                  ['night', heroSwitchLabels.night],
-                  ['day', heroSwitchLabels.day],
-                ] as const
-              ).map(([mode, label]) => (
+          {/* Desktop Translucent 3-Plate Living Scene Selector (keeps architecture unobstructed) */}
+          <div className="hidden lg:flex lg:col-span-5 xl:col-span-4 justify-end">
+            <div
+              role="tablist"
+              aria-label="Vues de l’Hôtel Césarée"
+              className="w-full max-w-[310px] divide-y divide-[#DAB45F]/18 border-y border-[#DAB45F]/28 bg-[#120D09]/56 backdrop-blur-md"
+            >
+              {heroSlides.map((slide, idx) => {
+                const active = idx === heroIdx;
+                const thumbMeta = getHotelImageWebpSources(slide.img);
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setHeroIdx(idx)}
+                    className={`relative w-full px-3.5 py-2.5 flex items-center gap-3 text-start transition-colors cursor-pointer ${
+                      active ? 'bg-[#1D150E]/82 text-[#FCF8F0]' : 'text-[#D6C9B5]/80 hover:bg-[#1A130D]/55 hover:text-[#FAF4E8]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-semibold tabular-nums shrink-0 ${
+                        active ? 'text-[#DAB45F]' : 'text-[#BFB19C]/65'
+                      }`}
+                    >
+                      {slide.num}
+                    </span>
+                    <div
+                      className={`w-12 h-8.5 shrink-0 overflow-hidden border transition-colors ${
+                        active ? 'border-[#DAB45F]' : 'border-[#FAF4E8]/18 opacity-75'
+                      }`}
+                    >
+                      <picture className="block w-full h-full">
+                        {thumbMeta && <source type="image/webp" srcSet={thumbMeta.webp720} />}
+                        <img
+                          src={slide.img}
+                          alt=""
+                          width={96}
+                          height={68}
+                          className="w-full h-full object-cover"
+                        />
+                      </picture>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="block font-serif text-[12.5px] leading-snug truncate">
+                        {slide.label}
+                      </span>
+                      <span className="block text-[10.5px] text-[#CBBCA6]/78 truncate mt-0.5">
+                        {slide.caption}
+                      </span>
+                    </div>
+                    {active && (
+                      <motion.span
+                        key={`progress-${slide.id}-${heroPaused || calOpen ? 'p' : 'r'}`}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: prefersReduced || heroPaused || calOpen ? 1 : 1 }}
+                        transition={{
+                          duration: prefersReduced || heroPaused || calOpen ? 0.25 : HERO_DURATION_MS / 1000,
+                          ease: 'linear',
+                        }}
+                        style={{ transformOrigin: isRtl ? 'right center' : 'left center' }}
+                        className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#946D26] via-[#EBD08A] to-[#DAB45F]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile / Tablet Compact Scene Indicator Strip */}
+          <div className="lg:hidden flex flex-wrap items-center gap-1.5 pt-1">
+            {heroSlides.map((slide, idx) => {
+              const active = idx === heroIdx;
+              const shortLabel =
+                slide.id === 'facade'
+                  ? locale === 'ar'
+                    ? 'الواجهة'
+                    : locale === 'en'
+                      ? 'Facade'
+                      : 'Façade'
+                  : slide.id === 'balcony'
+                    ? locale === 'ar'
+                      ? 'المنارة والبحر'
+                      : locale === 'en'
+                        ? 'Lighthouse'
+                        : 'Phare & Mer'
+                    : locale === 'ar'
+                      ? 'الغرف'
+                      : locale === 'en'
+                        ? 'Rooms'
+                        : 'Chambres';
+              return (
                 <button
-                  key={mode}
+                  key={slide.id}
                   type="button"
-                  onClick={() => setHeroView(mode)}
-                  aria-pressed={heroView === mode}
-                  className={`min-h-[36px] px-3 py-1.5 text-[11.5px] sm:text-xs border backdrop-blur-sm rounded-[2px] transition-colors cursor-pointer ${
-                    heroView === mode
-                      ? 'bg-[#D9B66B]/22 border-[#D9B66B] text-[#F6F2EA] font-medium'
-                      : 'bg-[#0F1914]/52 border-[#F6F2EA]/22 text-[#C9C1B3] hover:border-[#D9B66B]/60 hover:text-[#F6F2EA]'
+                  aria-pressed={active}
+                  onClick={() => setHeroIdx(idx)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] border backdrop-blur-sm rounded-[2px] whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#DAB45F]/22 border-[#DAB45F] text-[#FCF8F0] font-medium'
+                      : 'bg-[#120D09]/55 border-[#FAF4E8]/20 text-[#D6C9B5]'
                   }`}
                 >
-                  {label}
+                  <span className="text-[10px] text-[#DAB45F] font-semibold tabular-nums">
+                    {slide.num}
+                  </span>
+                  <span>{shortLabel}</span>
                 </button>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Desktop Arched Portal Vignette */}
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden xl:flex xl:col-span-5 justify-end"
-          >
-            <button
-              type="button"
-              onClick={() => setHeroView((v) => (v === 'night' ? 'day' : 'night'))}
-              className="group text-start w-[310px] 2xl:w-[345px] p-3 bg-[#18271F]/88 border border-[#D9B66B]/38 backdrop-blur-md cs-shadow-elevated cursor-pointer transition-transform duration-300 hover:-translate-y-1"
-            >
-              <div className="cs-arch-frame overflow-hidden aspect-[4/5] border border-[#D9B66B]/30">
-                <HotelImage
-                  src={heroInsetImg}
-                  alt={t.hero.vignetteCaption}
-                  crop="portrait"
-                  sizes="345px"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                />
-              </div>
-              <div className="pt-3 px-1 pb-1 flex items-center justify-between gap-2">
-                <span className="text-xs text-[#D4CEC2] leading-snug">
-                  {heroView === 'night' ? heroSwitchLabels.day : heroSwitchLabels.night}
-                </span>
-                <span className="text-[11px] text-[#D9B66B] shrink-0">{heroSwitchLabels.view}</span>
-              </div>
-            </button>
-          </motion.div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Floating Travertine & Brass Concierge Booking Ledger */}
-        <div className="relative z-30 max-w-5xl w-full mx-auto px-4 sm:px-8 lg:px-10 pt-2 pb-16 sm:pb-12 lg:pb-14 lg:-mb-12">
+        {/* Smoked Espresso-Bronze Glass & Gold Concierge Reservation Plinth */}
+        <div className="relative z-30 max-w-5xl w-full mx-auto px-4 sm:px-8 lg:px-10 pt-1 pb-10 sm:pb-10 lg:pb-0 lg:-mb-11">
           <div
             ref={calRef}
-            className="relative bg-surface-card text-iron-ink border border-hairline-strong cs-shadow-elevated"
+            className="relative bg-[#1B140E]/96 backdrop-blur-xl text-[#FAF4E8] border border-[#DAB45F]/42 shadow-[0_28px_70px_-20px_rgba(10,7,4,0.68)]"
           >
+            {/* Razor-thin top gilded highlight thread */}
+            <div
+              aria-hidden="true"
+              className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#EED492]/75 to-transparent pointer-events-none"
+            />
             <form
               onSubmit={handleHeroSearch}
-              className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-hairline"
+              className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#DAB45F]/22"
             >
               {/* Dual-Date Trigger */}
               <button
                 type="button"
                 onClick={() => setCalOpen((v) => !v)}
-                className="md:col-span-5 px-4 sm:px-5 py-3.5 sm:py-4 text-start hover:bg-alabaster transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                className="md:col-span-5 px-4 sm:px-6 py-3.5 sm:py-4.5 text-start hover:bg-[#251C14]/85 transition-colors flex items-center justify-between gap-3 cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-brass shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#DAB45F] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <span className="block text-[11px] text-stone-muted">
+                    <span className="block text-[10.5px] uppercase tracking-[0.14em] text-[#D2C3AC]">
                       {t.hero.checkIn} — {t.hero.checkOut}
                     </span>
-                    <span className="block font-serif text-[0.9rem] sm:text-base text-iron-ink mt-0.5 tabular-nums truncate">
+                    <span className="block font-serif text-[0.92rem] sm:text-base text-[#FCF8F0] mt-0.5 tabular-nums truncate">
                       {formatDate(checkIn)} — {checkOut ? formatDate(checkOut) : '…'}
                     </span>
                   </div>
                 </div>
                 {nights > 0 && (
-                  <span className="px-2 py-1 text-[11px] sm:text-xs font-medium bg-stone-canvas border border-hairline text-brass tabular-nums shrink-0">
+                  <span className="px-2.5 py-1 text-[11px] font-medium bg-[#120D09] border border-[#DAB45F]/45 text-[#EBD08A] tabular-nums shrink-0 rounded-[2px]">
                     {t.booking.nights(nights)}
                   </span>
                 )}
               </button>
 
               {/* Guest Stepper */}
-              <div className="md:col-span-4 px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <Users className="w-4 h-4 sm:w-5 sm:h-5 text-brass shrink-0" aria-hidden="true" />
+              <div className="md:col-span-4 px-4 sm:px-6 py-3.5 sm:py-4.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5 text-[#DAB45F] shrink-0" aria-hidden="true" />
                   <div>
-                    <span className="block text-[11px] text-stone-muted">{t.hero.guests}</span>
-                    <span className="block font-serif text-[0.92rem] sm:text-base text-iron-ink mt-0.5 tabular-nums">
+                    <span className="block text-[10.5px] uppercase tracking-[0.14em] text-[#D2C3AC]">
+                      {t.hero.guests}
+                    </span>
+                    <span className="block font-serif text-[0.94rem] sm:text-base text-[#FCF8F0] mt-0.5 tabular-nums">
                       {formatNumber(adults)} {adults === 1 ? t.hero.adultSingular : t.hero.adultPlural}
                     </span>
                   </div>
@@ -329,7 +509,7 @@ export function HomePage() {
                     type="button"
                     aria-label="Moins d'adultes"
                     onClick={() => setAdults((n) => Math.max(1, n - 1))}
-                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
+                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-[#DAB45F]/35 hover:border-[#DAB45F] hover:bg-[#2A2017] text-[#FAF4E8] rounded-[2px] cursor-pointer transition-colors"
                   >
                     <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -337,7 +517,7 @@ export function HomePage() {
                     type="button"
                     aria-label="Plus d'adultes"
                     onClick={() => setAdults((n) => Math.min(3, n + 1))}
-                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-hairline hover:border-brass text-iron-ink rounded-[2px] cursor-pointer transition-colors"
+                    className="w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center border border-[#DAB45F]/35 hover:border-[#DAB45F] hover:bg-[#2A2017] text-[#FAF4E8] rounded-[2px] cursor-pointer transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -345,8 +525,8 @@ export function HomePage() {
               </div>
 
               {/* Submit Action */}
-              <div className="md:col-span-3 p-3 flex items-center">
-                <button type="submit" className="w-full h-full min-h-[44px] cs-btn-primary py-3">
+              <div className="md:col-span-3 p-3 flex items-center bg-[#140E0A]/75">
+                <button type="submit" className="w-full h-full min-h-[44px] cs-btn-brass py-3 text-[13px] font-semibold">
                   <span>{t.hero.checkAvailability}</span>
                 </button>
               </div>
@@ -360,7 +540,7 @@ export function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: 0.18 }}
-                  className="absolute start-0 top-full mt-2 z-50 w-full md:w-[680px]"
+                  className="absolute start-0 top-full mt-2 z-50 w-full md:w-[680px] text-iron-ink"
                 >
                   <DateRangeCalendar
                     checkIn={checkIn}
@@ -414,21 +594,21 @@ export function HomePage() {
                       onClick={() => setActiveChapter(idx)}
                       className={`relative overflow-hidden p-3 sm:p-3.5 text-start border transition-colors rounded-[2px] cursor-pointer ${
                         activeChapter === idx
-                          ? 'border-[#18271F] bg-[#18271F] text-[#F6F2EA] cs-shadow-soft'
+                          ? 'border-[#1B140E] bg-[#1B140E] text-[#F6F0E6] cs-shadow-soft'
                           : 'border-hairline bg-surface-card text-iron-ink hover:border-brass'
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`font-serif text-2xl sm:text-3xl absolute end-2.5 top-1 opacity-15 select-none ${
-                          activeChapter === idx ? 'text-[#D9B66B]' : 'text-brass'
+                          activeChapter === idx ? 'text-[#DAB45F]' : 'text-brass'
                         }`}
                       >
                         {ROMAN_NUMERALS[idx]}
                       </span>
                       <span
                         className={`block text-[11px] font-medium ${
-                          activeChapter === idx ? 'text-[#D9B66B]' : 'text-brass'
+                          activeChapter === idx ? 'text-[#DAB45F]' : 'text-brass'
                         }`}
                       >
                         {ch.period}
@@ -526,7 +706,7 @@ export function HomePage() {
                 onClick={() => setRoomFilter(key)}
                 className={`min-h-[38px] px-3.5 sm:px-4 py-2 text-xs font-medium border rounded-[2px] transition-colors cursor-pointer ${
                   roomFilter === key
-                    ? 'bg-cypress text-[#F6F2EA] border-cypress'
+                    ? 'bg-cypress text-[#F6F0E6] border-cypress'
                     : 'bg-surface-card text-iron-ink border-hairline hover:border-brass'
                 }`}
               >
@@ -558,7 +738,7 @@ export function HomePage() {
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                         />
                         {bestPromo && showRates && (
-                          <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F2EA] text-xs font-medium tabular-nums shadow-md">
+                          <span className="absolute top-4 end-4 sm:top-5 sm:end-5 px-2.5 py-1 bg-crimson text-[#F6F0E6] text-xs font-medium tabular-nums shadow-md">
                             {bestPromo.badgeText}
                           </span>
                         )}
@@ -687,11 +867,11 @@ export function HomePage() {
       {/* ===================================================================
           4. RESTAURANT & SALON DE THÉ — DEEP CYPRESS DRAMATIC INTERLUDE
          =================================================================== */}
-      <section className="py-16 sm:py-20 lg:py-28 bg-[#18271F] text-[#F6F2EA] relative overflow-hidden">
+      <section className="py-16 sm:py-20 lg:py-28 bg-[#1B140E] text-[#F6F0E6] relative overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center">
             <Reveal className="lg:col-span-6">
-              <div className="p-2 sm:p-2.5 border border-[#D9B66B]/30 bg-[#0F1914]/60 cs-shadow-elevated">
+              <div className="p-2 sm:p-2.5 border border-[#DAB45F]/30 bg-[#110C08]/60 cs-shadow-elevated">
                 <HotelImage
                   src={restaurantVenue?.imageUrl || '/images/restaurant-hall.jpg'}
                   alt={pick(restaurantVenue?.name) || t.dining.restaurantHeading}
@@ -704,19 +884,19 @@ export function HomePage() {
 
             <Reveal delay={0.1} className="lg:col-span-6 space-y-6 sm:space-y-8">
               <div className="space-y-3 sm:space-y-4">
-                <span className="inline-flex items-center gap-2 text-xs text-[#D9B66B] font-medium">
+                <span className="inline-flex items-center gap-2 text-xs text-[#DAB45F] font-medium">
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{diningEyebrow}</span>
                 </span>
-                <h2 className="type-h2 text-[#F6F2EA]">{t.dining.title}</h2>
+                <h2 className="type-h2 text-[#F6F0E6]">{t.dining.title}</h2>
                 <p className="text-sm sm:text-base text-[#D4CEC2] leading-relaxed max-w-[54ch]">
                   {t.dining.subtitle}
                 </p>
               </div>
 
               {restaurantVenue && (
-                <div className="pt-5 sm:pt-6 border-t border-[#F6F2EA]/14 space-y-2.5 sm:space-y-3">
-                  <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(restaurantVenue.name)}</h3>
+                <div className="pt-5 sm:pt-6 border-t border-[#F6F0E6]/14 space-y-2.5 sm:space-y-3">
+                  <h3 className="font-serif text-lg sm:text-xl text-[#DAB45F]">{pick(restaurantVenue.name)}</h3>
                   <p className="text-sm text-[#E5E0D5] leading-relaxed">
                     {pick(restaurantVenue.description)}
                   </p>
@@ -725,8 +905,8 @@ export function HomePage() {
               )}
 
               {cafeVenue && (
-                <div className="pt-5 sm:pt-6 border-t border-[#F6F2EA]/14 space-y-2.5 sm:space-y-3">
-                  <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(cafeVenue.name)}</h3>
+                <div className="pt-5 sm:pt-6 border-t border-[#F6F0E6]/14 space-y-2.5 sm:space-y-3">
+                  <h3 className="font-serif text-lg sm:text-xl text-[#DAB45F]">{pick(cafeVenue.name)}</h3>
                   <p className="text-sm text-[#E5E0D5] leading-relaxed">
                     {pick(cafeVenue.description)}
                   </p>
@@ -830,7 +1010,7 @@ export function HomePage() {
                     sizes={idx === 0 ? '(max-width: 768px) 100vw, 58vw' : '(max-width: 768px) 100vw, 33vw'}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
-                  <span className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5 bg-gradient-to-t from-[#0F1914]/90 via-[#0F1914]/38 to-transparent text-xs text-[#F6F2EA] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                  <span className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5 bg-gradient-to-t from-[#110C08]/90 via-[#110C08]/38 to-transparent text-xs text-[#F6F0E6] opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                     {pick(photo.caption)}
                   </span>
                 </button>
@@ -875,14 +1055,14 @@ export function HomePage() {
                       onClick={() => setSelectedPlace(place.id)}
                       className={`w-full py-3 px-3 text-start transition-colors cursor-pointer flex items-start gap-3 ${
                         selectedPlace === place.id
-                          ? 'bg-cypress text-[#F6F2EA]'
+                          ? 'bg-cypress text-[#F6F0E6]'
                           : 'hover:bg-alabaster text-iron-ink'
                       }`}
                     >
                       <span
                         className={`mt-0.5 w-6 h-6 shrink-0 rounded-full border text-[10px] font-bold tabular-nums flex items-center justify-center ${
                           selectedPlace === place.id
-                            ? 'bg-[#D9B66B] text-[#0F1914] border-[#D9B66B]'
+                            ? 'bg-[#DAB45F] text-[#110C08] border-[#DAB45F]'
                             : 'bg-surface-card text-brass border-hairline-strong'
                         }`}
                       >
@@ -920,19 +1100,19 @@ export function HomePage() {
           8. OFFERS + REVIEWS
          =================================================================== */}
       {promotions.length > 0 && (
-        <section className="py-14 sm:py-16 bg-[#18271F] text-[#F6F2EA] border-t border-[#D9B66B]/22">
+        <section className="py-14 sm:py-16 bg-[#1B140E] text-[#F6F0E6] border-t border-[#DAB45F]/22">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-            <h2 className="type-h2 text-[#F6F2EA] mb-6 sm:mb-8">{t.offers.title}</h2>
+            <h2 className="type-h2 text-[#F6F0E6] mb-6 sm:mb-8">{t.offers.title}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {promotions.map((promo) => (
                 <div
                   key={promo.id}
-                  className="p-5 sm:p-6 border border-[#D9B66B]/30 bg-[#0F1914]/75 flex flex-col justify-between gap-4"
+                  className="p-5 sm:p-6 border border-[#DAB45F]/30 bg-[#110C08]/75 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-4">
-                      <h3 className="font-serif text-lg sm:text-xl text-[#D9B66B]">{pick(promo.title)}</h3>
-                      <span className="px-2.5 py-1 text-xs font-semibold bg-[#D9B66B] text-[#0F1914] tabular-nums shrink-0">
+                      <h3 className="font-serif text-lg sm:text-xl text-[#DAB45F]">{pick(promo.title)}</h3>
+                      <span className="px-2.5 py-1 text-xs font-semibold bg-[#DAB45F] text-[#110C08] tabular-nums shrink-0">
                         {promo.discountType === 'percentage'
                           ? `−${promo.discountValue}%`
                           : `−${formatMoney(promo.discountValue, settings.currency)}`}
@@ -940,9 +1120,9 @@ export function HomePage() {
                     </div>
                     <p className="text-sm text-[#D4CEC2]">{pick(promo.description)}</p>
                   </div>
-                  <div className="pt-4 border-t border-[#F6F2EA]/12 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-[#F6F0E6]/12 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-[#C9C1B3]">
-                      {promoCodeLabel} : <strong className="text-[#F6F2EA]">{promo.code}</strong> · {t.offers.minNights} :{' '}
+                      {promoCodeLabel} : <strong className="text-[#F6F0E6]">{promo.code}</strong> · {t.offers.minNights} :{' '}
                       {promo.minNights}
                     </span>
                     <AppLink

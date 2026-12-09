@@ -68,7 +68,7 @@ export function Lightbox({ photos, activeIndex, onClose, onSelect }: LightboxPro
               type="button"
               onClick={onClose}
               aria-label={t.gallery.closeLightbox}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#F7F4EE]/20 hover:border-[#D4AF63] hover:text-[#D4AF63] rounded-[2px] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#F7F4EE]/20 hover:border-[#D8B15B] hover:text-[#D8B15B] rounded-[2px] cursor-pointer"
             >
               <X className="w-4 h-4" />
               <span>{t.gallery.closeLightbox}</span>
@@ -84,7 +84,7 @@ export function Lightbox({ photos, activeIndex, onClose, onSelect }: LightboxPro
                 type="button"
                 aria-label={t.gallery.previous}
                 onClick={() => onSelect((activeIndex - 1 + photos.length) % photos.length)}
-                className="absolute start-4 sm:start-8 z-10 p-3 bg-[#1C2B23]/85 border border-[#D4AF63]/30 text-[#F7F4EE] hover:border-[#D4AF63] hover:text-[#D4AF63] rounded-[2px] cursor-pointer"
+                className="absolute start-4 sm:start-8 z-10 p-3 bg-[#221912]/85 border border-[#D8B15B]/30 text-[#F7F4EE] hover:border-[#D8B15B] hover:text-[#D8B15B] rounded-[2px] cursor-pointer"
               >
                 {isRtl ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
               </button>
@@ -101,7 +101,7 @@ export function Lightbox({ photos, activeIndex, onClose, onSelect }: LightboxPro
                 type="button"
                 aria-label={t.gallery.next}
                 onClick={() => onSelect((activeIndex + 1) % photos.length)}
-                className="absolute end-4 sm:end-8 z-10 p-3 bg-[#1C2B23]/85 border border-[#D4AF63]/30 text-[#F7F4EE] hover:border-[#D4AF63] hover:text-[#D4AF63] rounded-[2px] cursor-pointer"
+                className="absolute end-4 sm:end-8 z-10 p-3 bg-[#221912]/85 border border-[#D8B15B]/30 text-[#F7F4EE] hover:border-[#D8B15B] hover:text-[#D8B15B] rounded-[2px] cursor-pointer"
               >
                 {isRtl ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
               </button>

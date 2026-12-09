@@ -40,8 +40,8 @@ export function BrandCrest({
             ? 'h-8 w-8 sm:h-10 sm:w-10'
             : 'h-9 w-9 sm:h-11 sm:w-11 lg:h-12 lg:w-12';
 
-  const textPrimary = tone === 'light' ? 'text-[#F6F2EA]' : 'text-iron-ink';
-  const textSub = tone === 'light' ? 'text-[#D9B66B]' : 'text-brass';
+  const textPrimary = tone === 'light' ? 'text-[#F6F0E6]' : 'text-iron-ink';
+  const textSub = tone === 'light' ? 'text-[#DAB45F]' : 'text-brass';
 
   const shortSub = locale === 'ar' ? 'شرشال' : 'Cherchell';
   const fullSub = locale === 'ar' ? 'شرشال · تاريخ وثقافة' : 'Cherchell · Histoire & Culture';

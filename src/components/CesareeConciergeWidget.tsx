@@ -563,17 +563,17 @@ export function CesareeConciergeWidget() {
               setConciergeOpen(true);
             }}
             aria-label={t.concierge.title}
-            className="lg:hidden inline-flex items-center gap-2 h-10 px-3.5 bg-[#15221B]/94 backdrop-blur-md text-[#F6F2EA] border border-[#D9B66B]/48 hover:border-[#D9B66B] shadow-[0_12px_28px_-10px_rgba(8,14,11,0.7)] rounded-[2px] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-2 h-10 px-3.5 bg-[#17110C]/94 backdrop-blur-md text-[#F6F0E6] border border-[#DAB45F]/48 hover:border-[#DAB45F] shadow-[0_12px_28px_-10px_rgba(9, 6, 4,0.7)] rounded-[2px] transition-colors cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B]" aria-hidden="true" />
-            <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" aria-hidden="true" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#DAB45F]" aria-hidden="true" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#DAB45F]" aria-hidden="true" />
             <span className="text-xs font-medium tracking-wide">{uiStrings.shortName}</span>
-            <span className="w-[1px] h-3.5 bg-[#D9B66B]/28" aria-hidden="true" />
-            <Mic className="w-3.5 h-3.5 text-[#D9B66B]/90" aria-hidden="true" />
+            <span className="w-[1px] h-3.5 bg-[#DAB45F]/28" aria-hidden="true" />
+            <Mic className="w-3.5 h-3.5 text-[#DAB45F]/90" aria-hidden="true" />
           </button>
 
           {/* Desktop: Preserved Heritage Dual-Trigger Bar */}
-          <div className="hidden lg:inline-flex items-center bg-[#18271F]/95 backdrop-blur-md border border-[#D9B66B]/45 hover:border-[#D9B66B]/80 shadow-[0_14px_32px_-12px_rgba(16,28,22,0.65)] rounded-[2px] overflow-hidden">
+          <div className="hidden lg:inline-flex items-center bg-[#1B140E]/95 backdrop-blur-md border border-[#DAB45F]/45 hover:border-[#DAB45F]/80 shadow-[0_14px_32px_-12px_rgba(20, 14, 10,0.65)] rounded-[2px] overflow-hidden">
             <button
               type="button"
               data-testid="concierge-voice-trigger"
@@ -583,7 +583,7 @@ export function CesareeConciergeWidget() {
               }}
               aria-label={t.concierge.voiceTitle}
               title={t.concierge.voiceTitle}
-              className="h-10 w-10 flex items-center justify-center text-[#D9B66B] hover:bg-[#101C16] border-e border-[#D9B66B]/25 cursor-pointer transition-colors"
+              className="h-10 w-10 flex items-center justify-center text-[#DAB45F] hover:bg-[#110C08] border-e border-[#DAB45F]/25 cursor-pointer transition-colors"
             >
               <Mic className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -595,10 +595,10 @@ export function CesareeConciergeWidget() {
                 setActiveTab('chat');
                 setConciergeOpen(true);
               }}
-              className="h-10 px-3.5 flex items-center gap-2 text-[#FAF7F2] hover:bg-[#101C16] cursor-pointer transition-colors"
+              className="h-10 px-3.5 flex items-center gap-2 text-[#FAF7F2] hover:bg-[#110C08] cursor-pointer transition-colors"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#D9B66B]" aria-hidden="true" />
-              <MessageSquare className="w-3.5 h-3.5 text-[#D9B66B]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DAB45F]" aria-hidden="true" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#DAB45F]" aria-hidden="true" />
               <span className="text-xs font-medium tracking-wide">{uiStrings.shortName}</span>
             </button>
           </div>
@@ -617,7 +617,7 @@ export function CesareeConciergeWidget() {
               transition={{ duration: 0.2 }}
               onClick={() => setConciergeOpen(false)}
               aria-hidden="true"
-              className="sm:hidden fixed inset-0 z-[78] bg-[#080E0B]/60 backdrop-blur-[2px] no-print"
+              className="sm:hidden fixed inset-0 z-[78] bg-[#070503]/60 backdrop-blur-[2px] no-print"
             />
 
             <motion.aside
@@ -630,15 +630,15 @@ export function CesareeConciergeWidget() {
               aria-label={t.concierge.title}
               data-testid="concierge-dialog"
               style={mobileSheetMaxH ? { height: `${mobileSheetMaxH}px`, maxHeight: `${mobileSheetMaxH}px` } : undefined}
-              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-5 sm:end-5 z-[80] w-full sm:w-[420px] h-[85dvh] sm:h-[min(640px,calc(100vh-3.5rem))] bg-alabaster border-t sm:border border-hairline-strong shadow-[0_24px_64px_rgba(8,14,11,0.48)] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[2px] no-print"
+              className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:bottom-5 sm:end-5 z-[80] w-full sm:w-[420px] h-[85dvh] sm:h-[min(640px,calc(100vh-3.5rem))] bg-alabaster border-t sm:border border-hairline-strong shadow-[0_24px_64px_rgba(9, 6, 4,0.48)] flex flex-col overflow-hidden rounded-t-[6px] sm:rounded-[2px] no-print"
             >
               {/* Header */}
-              <div className="px-4 py-3 bg-[#15221B] text-[#F6F2EA] border-b border-[#D9B66B]/25 flex items-center justify-between gap-3 shrink-0">
+              <div className="px-4 py-3 bg-[#17110C] text-[#F6F0E6] border-b border-[#DAB45F]/25 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <BrandCrest size="xs" showWordmark={false} />
                   <div className="min-w-0">
-                    <p className="font-serif text-sm text-[#F6F2EA] truncate">{t.concierge.title}</p>
-                    <p className="text-[11px] text-[#D9B66B] truncate">{t.concierge.subtitle}</p>
+                    <p className="font-serif text-sm text-[#F6F0E6] truncate">{t.concierge.title}</p>
+                    <p className="text-[11px] text-[#DAB45F] truncate">{t.concierge.subtitle}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -651,7 +651,7 @@ export function CesareeConciergeWidget() {
                     }}
                     title={uiStrings.reset}
                     aria-label={uiStrings.reset}
-                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#D9B66B] rounded-[2px] cursor-pointer transition-colors"
+                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#DAB45F] rounded-[2px] cursor-pointer transition-colors"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -660,7 +660,7 @@ export function CesareeConciergeWidget() {
                     onClick={() => setConciergeOpen(false)}
                     data-testid="concierge-close-btn"
                     aria-label={uiStrings.close}
-                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#F6F2EA] rounded-[2px] cursor-pointer transition-colors"
+                    className="w-9 h-9 inline-flex items-center justify-center text-[#C9C1B3] hover:text-[#F6F0E6] rounded-[2px] cursor-pointer transition-colors"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -733,7 +733,7 @@ export function CesareeConciergeWidget() {
                           <div
                             className={`max-w-[90%] px-3.5 py-2.5 text-sm leading-relaxed space-y-1.5 rounded-[2px] ${
                               msg.role === 'user'
-                                ? 'bg-cypress text-[#F6F2EA]'
+                                ? 'bg-cypress text-[#F6F0E6]'
                                 : 'bg-surface-card border border-hairline text-iron-ink'
                             }`}
                           >
@@ -870,7 +870,7 @@ export function CesareeConciergeWidget() {
                         type="button"
                         onClick={() => abortRef.current?.abort()}
                         aria-label={t.concierge.voiceStop}
-                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-crimson text-[#F6F2EA] rounded-[2px] cursor-pointer"
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-crimson text-[#F6F0E6] rounded-[2px] cursor-pointer"
                       >
                         <Square className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -879,7 +879,7 @@ export function CesareeConciergeWidget() {
                         type="submit"
                         disabled={!input.trim()}
                         aria-label={t.concierge.send}
-                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-cypress text-[#F6F2EA] hover:bg-cypress-deep rounded-[2px] disabled:opacity-40 cursor-pointer transition-colors"
+                        className="w-11 h-11 shrink-0 inline-flex items-center justify-center bg-cypress text-[#F6F0E6] hover:bg-cypress-deep rounded-[2px] disabled:opacity-40 cursor-pointer transition-colors"
                       >
                         <Send className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -933,8 +933,8 @@ export function CesareeConciergeWidget() {
                         }}
                         className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors ${
                           voiceStatus === 'listening'
-                            ? 'bg-crimson text-[#F6F2EA]'
-                            : 'bg-[#18271F] text-[#D9B66B] hover:bg-[#0F1914]'
+                            ? 'bg-crimson text-[#F6F0E6]'
+                            : 'bg-[#1B140E] text-[#DAB45F] hover:bg-[#110C08]'
                         }`}
                       >
                         {voiceStatus === 'listening' ? (
@@ -951,7 +951,7 @@ export function CesareeConciergeWidget() {
                   {/* Live Transcripts & Errors */}
                   <div className="w-full space-y-2 text-start max-h-36 overflow-y-auto">
                     {liveUserTranscript && (
-                      <div className="p-2.5 bg-cypress text-[#F6F2EA] text-xs rounded-[2px]">
+                      <div className="p-2.5 bg-cypress text-[#F6F0E6] text-xs rounded-[2px]">
                         {liveUserTranscript}
                       </div>
                     )}

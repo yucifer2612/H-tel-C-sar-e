@@ -190,7 +190,7 @@ export function HeritageEntranceIntro() {
           opacity: isOpening ? 0 : 1,
           transition: `opacity ${REDUCED_FADE_MS}ms ease`,
         }}
-        className={`fixed inset-0 z-[150] h-[100dvh] w-full bg-[#0F1B15] text-[#FAF6EE] flex flex-col items-center justify-center px-6 select-none no-print ${
+        className={`fixed inset-0 z-[150] h-[100dvh] w-full bg-[#100B08] text-[#FAF6EE] flex flex-col items-center justify-center px-6 select-none no-print ${
           isOpening ? 'pointer-events-none' : ''
         }`}
       >
@@ -210,12 +210,12 @@ export function HeritageEntranceIntro() {
           />
         </picture>
         <p className="mt-5 font-serif text-3xl text-[#FAF6EE]">{copy.title}</p>
-        <p className="mt-1.5 font-serif italic text-sm text-[#D9B66B]">{copy.motto}</p>
+        <p className="mt-1.5 font-serif italic text-sm text-[#DAB45F]">{copy.motto}</p>
         <button
           type="button"
           data-testid="intro-skip-btn"
           onClick={() => beginOpening(true)}
-          className="mt-8 px-4 py-1.5 text-xs text-[#D9B66B] border border-[#D9B66B]/40 rounded-[2px] cursor-pointer"
+          className="mt-8 px-4 py-1.5 text-xs text-[#DAB45F] border border-[#DAB45F]/40 rounded-[2px] cursor-pointer"
         >
           {copy.skip}
         </button>
@@ -248,14 +248,14 @@ export function HeritageEntranceIntro() {
             delay: isOpening ? (skipped ? 0.02 : 0.1) : 0,
             ease: EASE_PALACE_DOOR,
           }}
-          className="relative w-1/2 h-full overflow-hidden bg-[#0D1812] will-change-transform shadow-[inset_-1px_0_0_rgba(217,182,107,0.22)]"
+          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_-1px_0_0_rgba(218, 180, 95,0.22)]"
         >
           {/* Ambient radial cypress warmth centered on the portal */}
           <div
             className="absolute inset-y-0 left-0 w-[200%] pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse 68% 62% at 50% 46%, rgba(30, 52, 40, 0.92) 0%, rgba(16, 29, 22, 0.97) 52%, rgba(9, 17, 13, 1) 100%)',
+                'radial-gradient(ellipse 68% 62% at 50% 46%, rgba(54, 38, 24, 0.92) 0%, rgba(20, 14, 10, 0.97) 52%, rgba(10, 7, 4, 1) 100%)',
             }}
           />
 
@@ -276,14 +276,14 @@ export function HeritageEntranceIntro() {
                 src="/images/facade-night.jpg"
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover object-center mix-blend-luminosity brightness-75 contrast-110"
+                className="w-full h-full object-cover object-center saturate-[0.65] brightness-[0.68] contrast-110"
               />
             </picture>
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 48%, rgba(217,182,107,0.08) 0%, rgba(11,21,16,0.72) 60%, rgba(9,17,13,0.96) 100%)',
+                  'radial-gradient(circle at 50% 48%, rgba(218, 180, 95,0.08) 0%, rgba(13, 9, 6,0.72) 60%, rgba(10, 7, 4,0.96) 100%)',
               }}
             />
           </motion.div>
@@ -292,14 +292,14 @@ export function HeritageEntranceIntro() {
           <div className="absolute inset-0 cs-intro-grain pointer-events-none" />
 
           {/* Architectural lacquered-door inset brass molding */}
-          <div className="hidden sm:block absolute top-6 bottom-6 left-6 right-3 border border-[#D9B66B]/14 pointer-events-none">
-            <div className="absolute inset-2 border border-[#D9B66B]/8" />
-            <span className="absolute -top-px -left-px w-3 h-3 border-t border-l border-[#D9B66B]/50" />
-            <span className="absolute -bottom-px -left-px w-3 h-3 border-b border-l border-[#D9B66B]/50" />
+          <div className="hidden sm:block absolute top-6 bottom-6 left-6 right-3 border border-[#DAB45F]/14 pointer-events-none">
+            <div className="absolute inset-2 border border-[#DAB45F]/8" />
+            <span className="absolute -top-px -left-px w-3 h-3 border-t border-l border-[#DAB45F]/50" />
+            <span className="absolute -bottom-px -left-px w-3 h-3 border-b border-l border-[#DAB45F]/50" />
           </div>
 
           {/* Right edge gilded vertical seam (half) */}
-          <div className="absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-[#D9B66B]/45 to-transparent" />
+          <div className="absolute inset-y-0 right-0 w-[1px] bg-gradient-to-b from-transparent via-[#DAB45F]/45 to-transparent" />
         </motion.div>
 
         {/* RIGHT DOOR */}
@@ -311,14 +311,14 @@ export function HeritageEntranceIntro() {
             delay: isOpening ? (skipped ? 0.02 : 0.1) : 0,
             ease: EASE_PALACE_DOOR,
           }}
-          className="relative w-1/2 h-full overflow-hidden bg-[#0D1812] will-change-transform shadow-[inset_1px_0_0_rgba(217,182,107,0.22)]"
+          className="relative w-1/2 h-full overflow-hidden bg-[#0D0906] will-change-transform shadow-[inset_1px_0_0_rgba(218, 180, 95,0.22)]"
         >
           {/* Ambient radial cypress warmth centered on the portal */}
           <div
             className="absolute inset-y-0 right-0 w-[200%] pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse 68% 62% at 50% 46%, rgba(30, 52, 40, 0.92) 0%, rgba(16, 29, 22, 0.97) 52%, rgba(9, 17, 13, 1) 100%)',
+                'radial-gradient(ellipse 68% 62% at 50% 46%, rgba(54, 38, 24, 0.92) 0%, rgba(20, 14, 10, 0.97) 52%, rgba(10, 7, 4, 1) 100%)',
             }}
           />
 
@@ -339,14 +339,14 @@ export function HeritageEntranceIntro() {
                 src="/images/facade-night.jpg"
                 alt=""
                 aria-hidden="true"
-                className="w-full h-full object-cover object-center mix-blend-luminosity brightness-75 contrast-110"
+                className="w-full h-full object-cover object-center saturate-[0.65] brightness-[0.68] contrast-110"
               />
             </picture>
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 48%, rgba(217,182,107,0.08) 0%, rgba(11,21,16,0.72) 60%, rgba(9,17,13,0.96) 100%)',
+                  'radial-gradient(circle at 50% 48%, rgba(218, 180, 95,0.08) 0%, rgba(13, 9, 6,0.72) 60%, rgba(10, 7, 4,0.96) 100%)',
               }}
             />
           </motion.div>
@@ -355,14 +355,14 @@ export function HeritageEntranceIntro() {
           <div className="absolute inset-0 cs-intro-grain pointer-events-none" />
 
           {/* Architectural lacquered-door inset brass molding */}
-          <div className="hidden sm:block absolute top-6 bottom-6 left-3 right-6 border border-[#D9B66B]/14 pointer-events-none">
-            <div className="absolute inset-2 border border-[#D9B66B]/8" />
-            <span className="absolute -top-px -right-px w-3 h-3 border-t border-r border-[#D9B66B]/50" />
-            <span className="absolute -bottom-px -right-px w-3 h-3 border-b border-r border-[#D9B66B]/50" />
+          <div className="hidden sm:block absolute top-6 bottom-6 left-3 right-6 border border-[#DAB45F]/14 pointer-events-none">
+            <div className="absolute inset-2 border border-[#DAB45F]/8" />
+            <span className="absolute -top-px -right-px w-3 h-3 border-t border-r border-[#DAB45F]/50" />
+            <span className="absolute -bottom-px -right-px w-3 h-3 border-b border-r border-[#DAB45F]/50" />
           </div>
 
           {/* Left edge gilded vertical seam (half) */}
-          <div className="absolute inset-y-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-[#D9B66B]/45 to-transparent" />
+          <div className="absolute inset-y-0 left-0 w-[1px] bg-gradient-to-b from-transparent via-[#DAB45F]/45 to-transparent" />
         </motion.div>
       </div>
 
@@ -376,7 +376,7 @@ export function HeritageEntranceIntro() {
             : { opacity: 0, scaleY: 0 }
         }
         transition={{ duration: skipped ? 0.28 : 0.42, ease: EASE_ARCHITECTURAL }}
-        className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-transparent via-[#F0D693] to-transparent shadow-[0_0_26px_4px_rgba(217,182,107,0.55)]"
+        className="pointer-events-none absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-transparent via-[#F0D693] to-transparent shadow-[0_0_26px_4px_rgba(218, 180, 95,0.55)]"
       />
 
       {/* =================================================================
@@ -394,7 +394,7 @@ export function HeritageEntranceIntro() {
       >
         <span
           dir="ltr"
-          className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#D9B66B]/75 tabular-nums"
+          className="text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-[#DAB45F]/75 tabular-nums"
         >
           CA. 1910 — 2024
         </span>
@@ -403,13 +403,13 @@ export function HeritageEntranceIntro() {
           type="button"
           data-testid="intro-skip-btn"
           onClick={() => beginOpening(true)}
-          className="group inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-[#EAE2D2]/85 hover:text-[#FAF6EE] border border-[#D9B66B]/30 hover:border-[#D9B66B]/75 bg-[#0F1B15]/55 backdrop-blur-sm rounded-[2px] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D9B66B]"
+          className="group inline-flex items-center gap-2 px-3.5 py-1.5 text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-[#EAE2D2]/85 hover:text-[#FAF6EE] border border-[#DAB45F]/30 hover:border-[#DAB45F]/75 bg-[#100B08]/55 backdrop-blur-sm rounded-[2px] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DAB45F]"
         >
           <span className={isRtl ? 'tracking-normal text-xs' : ''}>{copy.skip}</span>
           {isRtl ? (
-            <ArrowLeft className="w-3.5 h-3.5 text-[#D9B66B] transition-transform duration-200 group-hover:-translate-x-0.5" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#DAB45F] transition-transform duration-200 group-hover:-translate-x-0.5" />
           ) : (
-            <ArrowRight className="w-3.5 h-3.5 text-[#D9B66B] transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRight className="w-3.5 h-3.5 text-[#DAB45F] transition-transform duration-200 group-hover:translate-x-0.5" />
           )}
         </button>
       </motion.div>
@@ -444,14 +444,14 @@ export function HeritageEntranceIntro() {
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 34%, rgba(30, 50, 39, 0.92) 0%, rgba(16, 29, 22, 0.92) 55%, rgba(10, 20, 15, 0.94) 100%)',
+                  'radial-gradient(circle at 50% 34%, rgba(48, 34, 21, 0.92) 0%, rgba(20, 14, 10, 0.92) 55%, rgba(12, 8, 5, 0.94) 100%)',
               }}
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 31%, rgba(217, 182, 107, 0.14) 0%, transparent 58%)',
+                  'radial-gradient(circle at 50% 31%, rgba(218, 180, 95, 0.14) 0%, transparent 58%)',
               }}
             />
             {/* Delicate specular champagne sweep gliding once across the portal */}
@@ -468,12 +468,12 @@ export function HeritageEntranceIntro() {
             <defs>
               <linearGradient id="cs-arch-gold" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#F0D693" stopOpacity="0.88" />
-                <stop offset="52%" stopColor="#D9B66B" stopOpacity="0.52" />
-                <stop offset="100%" stopColor="#9F7C38" stopOpacity="0.22" />
+                <stop offset="52%" stopColor="#DAB45F" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#946D26" stopOpacity="0.22" />
               </linearGradient>
               <linearGradient id="cs-arch-inner" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#D9B66B" stopOpacity="0.46" />
-                <stop offset="100%" stopColor="#9F7C38" stopOpacity="0.12" />
+                <stop offset="0%" stopColor="#DAB45F" stopOpacity="0.46" />
+                <stop offset="100%" stopColor="#946D26" stopOpacity="0.12" />
               </linearGradient>
             </defs>
 
@@ -525,7 +525,7 @@ export function HeritageEntranceIntro() {
                 y1={ray.y1}
                 x2={ray.x2}
                 y2={ray.y2}
-                stroke="#D9B66B"
+                stroke="#DAB45F"
                 strokeWidth="0.8"
                 strokeLinecap="round"
                 initial={{ opacity: 0 }}
@@ -540,7 +540,7 @@ export function HeritageEntranceIntro() {
               y1="180"
               x2="41"
               y2="180"
-              stroke="#D9B66B"
+              stroke="#DAB45F"
               strokeWidth="0.9"
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.48 }}
@@ -551,7 +551,7 @@ export function HeritageEntranceIntro() {
               y1="180"
               x2="345"
               y2="180"
-              stroke="#D9B66B"
+              stroke="#DAB45F"
               strokeWidth="0.9"
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.48 }}
@@ -564,7 +564,7 @@ export function HeritageEntranceIntro() {
               y1="426"
               x2="346"
               y2="426"
-              stroke="#D9B66B"
+              stroke="#DAB45F"
               strokeWidth="0.9"
               initial={{ opacity: 0, pathLength: 0 }}
               animate={{ opacity: 0.42, pathLength: 1 }}
@@ -593,7 +593,7 @@ export function HeritageEntranceIntro() {
               className="absolute w-44 h-44 sm:w-52 sm:h-52 rounded-full pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(217, 182, 107, 0.24) 0%, rgba(217, 182, 107, 0.07) 44%, transparent 72%)',
+                  'radial-gradient(circle, rgba(218, 180, 95, 0.24) 0%, rgba(218, 180, 95, 0.07) 44%, transparent 72%)',
               }}
             />
 
@@ -630,7 +630,7 @@ export function HeritageEntranceIntro() {
                 initial={{ y: '110%', opacity: 0 }}
                 animate={{ y: '0%', opacity: 1 }}
                 transition={{ duration: 0.62, delay: 0.62, ease: EASE_ARCHITECTURAL }}
-                className={`text-[10px] sm:text-[11px] font-medium text-[#D9B66B] ${
+                className={`text-[10px] sm:text-[11px] font-medium text-[#DAB45F] ${
                   isRtl ? 'tracking-normal text-xs' : 'tracking-[0.28em] uppercase'
                 }`}
               >
@@ -670,7 +670,7 @@ export function HeritageEntranceIntro() {
                 animate={{ scaleX: 1, opacity: 1 }}
                 transition={{ duration: 0.65, delay: 0.96, ease: EASE_ARCHITECTURAL }}
                 style={{ transformOrigin: 'right center' }}
-                className="h-[1px] flex-1 bg-gradient-to-l from-[#D9B66B]/80 to-transparent"
+                className="h-[1px] flex-1 bg-gradient-to-l from-[#DAB45F]/80 to-transparent"
               />
               <motion.span
                 initial={{ scale: 0, rotate: 45, opacity: 0 }}
@@ -683,7 +683,7 @@ export function HeritageEntranceIntro() {
                 animate={{ scaleX: 1, opacity: 1 }}
                 transition={{ duration: 0.65, delay: 0.96, ease: EASE_ARCHITECTURAL }}
                 style={{ transformOrigin: 'left center' }}
-                className="h-[1px] flex-1 bg-gradient-to-r from-[#D9B66B]/80 to-transparent"
+                className="h-[1px] flex-1 bg-gradient-to-r from-[#DAB45F]/80 to-transparent"
               />
             </div>
 
@@ -729,7 +729,7 @@ export function HeritageEntranceIntro() {
       >
         <div
           dir="ltr"
-          className="relative w-36 sm:w-48 h-[1px] bg-[#D9B66B]/20 overflow-hidden"
+          className="relative w-36 sm:w-48 h-[1px] bg-[#DAB45F]/20 overflow-hidden"
         >
           <motion.div
             initial={{ scaleX: 0 }}
@@ -739,7 +739,7 @@ export function HeritageEntranceIntro() {
               ease: [0.25, 0.1, 0.25, 1],
             }}
             style={{ transformOrigin: 'left center' }}
-            className="absolute inset-0 bg-gradient-to-r from-[#9F7C38] via-[#E8CA85] to-[#D9B66B]"
+            className="absolute inset-0 bg-gradient-to-r from-[#946D26] via-[#EBD08A] to-[#DAB45F]"
           />
         </div>
         <span

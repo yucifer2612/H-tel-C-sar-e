@@ -23,17 +23,17 @@ import { addDaysIso, getTodayIso } from '../../lib/booking';
 const fmtMoney = (n: number, cur = 'DZD') =>
   `${Math.round(Number(n || 0)).toLocaleString('fr-FR')} ${cur}`;
 
-const PANEL = 'border border-[#E5DED0] bg-white shadow-[0_8px_28px_-14px_rgba(24,39,31,0.12)]';
+const PANEL = 'border border-[#E5DED0] bg-white shadow-[0_8px_28px_-14px_rgba(27, 20, 14,0.12)]';
 
 const STATUS_BADGE: Record<string, string> = {
   Pending: 'bg-amber-50 text-amber-900 border-amber-300',
   Confirmed: 'bg-emerald-50 text-emerald-900 border-emerald-300',
-  'Checked In': 'bg-[#18271F] text-[#D9B66B] border-[#18271F]',
+  'Checked In': 'bg-[#1B140E] text-[#DAB45F] border-[#1B140E]',
   'Checked Out': 'bg-stone-100 text-stone-700 border-stone-300',
   Cancelled: 'bg-red-50 text-red-800 border-red-200',
   'No Show': 'bg-red-50 text-red-800 border-red-200',
   Available: 'bg-emerald-50 text-emerald-900 border-emerald-300',
-  Occupied: 'bg-[#18271F] text-[#D9B66B] border-[#18271F]',
+  Occupied: 'bg-[#1B140E] text-[#DAB45F] border-[#1B140E]',
   Maintenance: 'bg-amber-50 text-amber-900 border-amber-300',
   'Out of Service': 'bg-red-50 text-red-800 border-red-200',
   Clean: 'bg-emerald-50 text-emerald-900 border-emerald-300',
@@ -114,12 +114,12 @@ export function DashboardModule({
   return (
     <div className="space-y-6">
       {/* Executive Welcome Banner */}
-      <div className="p-6 sm:p-7 bg-[#18271F] text-[#F6F2EA] border border-[#D9B66B]/28 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="p-6 sm:p-7 bg-[#1B140E] text-[#F6F0E6] border border-[#DAB45F]/28 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-1.5">
-          <p className="text-xs text-[#D9B66B] font-medium">
+          <p className="text-xs text-[#DAB45F] font-medium">
             Hôtel Césarée · Cherchell · {data.today}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl text-[#F6F2EA]">
+          <h1 className="font-display text-2xl sm:text-3xl text-[#F6F0E6]">
             Bonjour, {userName}
           </h1>
           <p className="text-xs text-[#C9C1B3]">
@@ -132,7 +132,7 @@ export function DashboardModule({
             <button
               type="button"
               onClick={onOpenCopilot}
-              className="px-4 py-2.5 text-xs font-semibold bg-[#D9B66B] text-[#0F1914] rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer hover:brightness-105"
+              className="px-4 py-2.5 text-xs font-semibold bg-[#DAB45F] text-[#110C08] rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer hover:brightness-105"
             >
               <Sparkles className="w-3.5 h-3.5" />
               Briefing Copilote IA
@@ -141,7 +141,7 @@ export function DashboardModule({
           <button
             type="button"
             onClick={() => onNavigate('reservations')}
-            className="px-4 py-2.5 text-xs font-medium border border-[#F6F2EA]/28 text-[#F6F2EA] hover:border-[#D9B66B] rounded-[2px] cursor-pointer"
+            className="px-4 py-2.5 text-xs font-medium border border-[#F6F0E6]/28 text-[#F6F0E6] hover:border-[#DAB45F] rounded-[2px] cursor-pointer"
           >
             Ouvrir le Planning
           </button>
@@ -149,7 +149,7 @@ export function DashboardModule({
             type="button"
             onClick={() => void load()}
             aria-label="Actualiser"
-            className="p-2.5 border border-[#F6F2EA]/22 text-[#C9C1B3] hover:text-[#D9B66B] rounded-[2px] cursor-pointer"
+            className="p-2.5 border border-[#F6F0E6]/22 text-[#C9C1B3] hover:text-[#DAB45F] rounded-[2px] cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -158,14 +158,14 @@ export function DashboardModule({
 
       {/* Owner Approval Readiness Strip */}
       {readinessPct < 100 && (
-        <div className="p-5 border border-[#D9B66B]/60 bg-[#FDF9F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="p-5 border border-[#DAB45F]/60 bg-[#FDF9F0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-2 flex-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#161513]">
-              <AlertCircle className="w-4 h-4 text-[#9F7C38]" />
+              <AlertCircle className="w-4 h-4 text-[#946D26]" />
               <span>Validation Direction — Publication opérationnelle ({readinessPct}%)</span>
             </div>
             <div className="w-full max-w-md h-1.5 bg-[#E8DFCE] overflow-hidden">
-              <div style={{ width: `${readinessPct}%` }} className="h-full bg-[#9F7C38]" />
+              <div style={{ width: `${readinessPct}%` }} className="h-full bg-[#946D26]" />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -177,7 +177,7 @@ export function DashboardModule({
                 className={`px-3 py-1.5 text-[11px] font-medium border rounded-[2px] cursor-pointer ${
                   chk.done
                     ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                    : 'bg-white border-[#D9B66B] text-[#161513] hover:bg-[#18271F] hover:text-[#F6F2EA]'
+                    : 'bg-white border-[#DAB45F] text-[#161513] hover:bg-[#1B140E] hover:text-[#F6F0E6]'
                 }`}
               >
                 {chk.done ? '✓ ' : '• '}
@@ -208,7 +208,7 @@ export function DashboardModule({
               cy="40"
               r={radius}
               fill="none"
-              stroke="#9F7C38"
+              stroke="#946D26"
               strokeWidth="7"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
@@ -236,17 +236,17 @@ export function DashboardModule({
 
         <div className={`${PANEL} p-5 flex flex-col justify-between`}>
           <p className="text-xs text-stone-500 font-medium">Recettes nettes (mois)</p>
-          <p className="font-display text-2xl sm:text-3xl text-[#18271F] mt-1 tabular-nums">
+          <p className="font-display text-2xl sm:text-3xl text-[#1B140E] mt-1 tabular-nums">
             {fmtMoney(kpis.monthlyNetRevenue, data.currency)}
           </p>
-          <p className="text-[11px] text-[#9F7C38] mt-2 font-medium">
+          <p className="text-[11px] text-[#946D26] mt-2 font-medium">
             Encaissements confirmés (hors remboursements)
           </p>
         </div>
 
         <div className={`${PANEL} p-5 flex flex-col justify-between`}>
           <p className="text-xs text-stone-500 font-medium">Points d’attention</p>
-          <p className="font-display text-3xl text-[#7A2B29] mt-1 tabular-nums">
+          <p className="font-display text-3xl text-[#883024] mt-1 tabular-nums">
             {kpis.dirtyRoomsCount + kpis.openEventsCount + kpis.openInquiriesCount}
           </p>
           <div className="flex flex-wrap gap-2 mt-2 text-[11px] text-stone-500">
@@ -273,7 +273,7 @@ export function DashboardModule({
                 <div className="w-full bg-[#F2ECE0] h-24 flex items-end overflow-hidden border border-[#E8E0D2]">
                   <div
                     style={{ height: `${Math.max(8, f.occupancyPct)}%` }}
-                    className="w-full bg-gradient-to-t from-[#18271F] to-[#2B4437] transition-all"
+                    className="w-full bg-gradient-to-t from-[#1B140E] to-[#2B4437] transition-all"
                   />
                 </div>
                 <span className="text-[10px] text-stone-500 tabular-nums">{f.date.slice(5)}</span>
@@ -293,7 +293,7 @@ export function DashboardModule({
                 <span className="w-2.5 h-2.5 bg-emerald-100 border border-emerald-400" /> Libre
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 bg-[#18271F]" /> Occupée
+                <span className="w-2.5 h-2.5 bg-[#1B140E]" /> Occupée
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-red-100 border border-red-400" /> À nettoyer
@@ -316,7 +316,7 @@ export function DashboardModule({
                       rm.is_blocked || rm.status === 'Maintenance'
                         ? 'bg-amber-50 border-amber-400 text-amber-900'
                         : rm.status === 'Occupied'
-                          ? 'bg-[#18271F] border-[#18271F] text-[#D9B66B]'
+                          ? 'bg-[#1B140E] border-[#1B140E] text-[#DAB45F]'
                           : rm.housekeeping_status === 'Dirty'
                             ? 'bg-red-50 border-red-400 text-red-800'
                             : 'bg-emerald-50/80 border-emerald-300 text-emerald-900';
@@ -326,7 +326,7 @@ export function DashboardModule({
                         type="button"
                         onClick={() => onNavigate('rooms')}
                         title={`Ch. ${rm.room_number} · ${rm.room_type_name} · ${rm.status} / ${rm.housekeeping_status}`}
-                        className={`w-11 h-8 text-[11px] font-semibold tabular-nums border rounded-[2px] cursor-pointer hover:ring-1 hover:ring-[#9F7C38] ${style}`}
+                        className={`w-11 h-8 text-[11px] font-semibold tabular-nums border rounded-[2px] cursor-pointer hover:ring-1 hover:ring-[#946D26] ${style}`}
                       >
                         {rm.room_number}
                       </button>
@@ -347,14 +347,14 @@ export function DashboardModule({
             <button
               type="button"
               onClick={() => onNavigate('reservations')}
-              className="text-xs font-medium text-[#9F7C38] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#946D26] hover:underline cursor-pointer"
             >
               Voir tout
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-start">
-              <thead className="bg-[#F6F2EA] text-stone-600 border-b border-[#E5DED0]">
+              <thead className="bg-[#F6F0E6] text-stone-600 border-b border-[#E5DED0]">
                 <tr>
                   <th className="py-2.5 px-4 text-start font-medium">Référence</th>
                   <th className="py-2.5 px-4 text-start font-medium">Client</th>
@@ -375,9 +375,9 @@ export function DashboardModule({
                     <tr
                       key={r.id}
                       onClick={() => setFolioId(r.id)}
-                      className="hover:bg-[#FCFBF7] cursor-pointer"
+                      className="hover:bg-[#FBF7F0] cursor-pointer"
                     >
-                      <td className="py-3 px-4 font-semibold text-[#18271F] tabular-nums">
+                      <td className="py-3 px-4 font-semibold text-[#1B140E] tabular-nums">
                         {r.reference}
                       </td>
                       <td className="py-3 px-4">{r.guest_name}</td>
@@ -402,7 +402,7 @@ export function DashboardModule({
             <button
               type="button"
               onClick={() => onNavigate('frontdesk')}
-              className="text-xs text-[#9F7C38] hover:underline cursor-pointer"
+              className="text-xs text-[#946D26] hover:underline cursor-pointer"
             >
               Ouvrir
             </button>
@@ -418,7 +418,7 @@ export function DashboardModule({
                     key={a.id}
                     type="button"
                     onClick={() => setFolioId(a.id)}
-                    className="w-full py-2 border-b border-[#F0E9DC] flex justify-between hover:text-[#9F7C38] cursor-pointer"
+                    className="w-full py-2 border-b border-[#F0E9DC] flex justify-between hover:text-[#946D26] cursor-pointer"
                   >
                     <span className="font-medium">{a.guest_name}</span>
                     <span className="text-stone-500">Ch. {a.room_number || '—'}</span>
@@ -436,7 +436,7 @@ export function DashboardModule({
                     key={d.id}
                     type="button"
                     onClick={() => setFolioId(d.id)}
-                    className="w-full py-2 border-b border-[#F0E9DC] flex justify-between hover:text-[#9F7C38] cursor-pointer"
+                    className="w-full py-2 border-b border-[#F0E9DC] flex justify-between hover:text-[#946D26] cursor-pointer"
                   >
                     <span className="font-medium">{d.guest_name}</span>
                     <span className="text-stone-500">Ch. {d.room_number || '—'}</span>
@@ -548,7 +548,7 @@ export function ReservationsModule() {
             type="button"
             onClick={() => setTab('list')}
             className={`px-3.5 py-2 text-xs font-medium border rounded-[2px] cursor-pointer ${
-              tab === 'list' ? 'bg-[#18271F] text-[#F6F2EA] border-[#18271F]' : 'bg-white border-[#DCD3C2]'
+              tab === 'list' ? 'bg-[#1B140E] text-[#F6F0E6] border-[#1B140E]' : 'bg-white border-[#DCD3C2]'
             }`}
           >
             Registre
@@ -557,7 +557,7 @@ export function ReservationsModule() {
             type="button"
             onClick={() => setTab('calendar')}
             className={`px-3.5 py-2 text-xs font-medium border rounded-[2px] cursor-pointer inline-flex items-center gap-1.5 ${
-              tab === 'calendar' ? 'bg-[#18271F] text-[#F6F2EA] border-[#18271F]' : 'bg-white border-[#DCD3C2]'
+              tab === 'calendar' ? 'bg-[#1B140E] text-[#F6F0E6] border-[#1B140E]' : 'bg-white border-[#DCD3C2]'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -566,7 +566,7 @@ export function ReservationsModule() {
           <button
             type="button"
             onClick={() => setShowCreate((v) => !v)}
-            className="px-4 py-2 text-xs font-semibold bg-[#9F7C38] text-white rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold bg-[#946D26] text-white rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Nouvelle réservation
@@ -574,7 +574,7 @@ export function ReservationsModule() {
         </div>
       </div>
 
-      {msg && <div className="p-3.5 text-xs border border-[#9F7C38] bg-[#FDF9F0] text-[#161513]">{msg}</div>}
+      {msg && <div className="p-3.5 text-xs border border-[#946D26] bg-[#FDF9F0] text-[#161513]">{msg}</div>}
 
       {showCreate && (
         <form onSubmit={handleCreate} className={`${PANEL} p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs`}>
@@ -631,7 +631,7 @@ export function ReservationsModule() {
             onChange={(e) => setForm({ ...form, adults: Number(e.target.value) })}
             className="px-3 py-2 border border-[#DCD3C2] rounded-[2px]"
           />
-          <button type="submit" className="px-4 py-2 bg-[#18271F] text-[#D9B66B] font-semibold rounded-[2px] cursor-pointer">
+          <button type="submit" className="px-4 py-2 bg-[#1B140E] text-[#DAB45F] font-semibold rounded-[2px] cursor-pointer">
             Enregistrer le dossier
           </button>
         </form>
@@ -639,7 +639,7 @@ export function ReservationsModule() {
 
       {tab === 'list' ? (
         <div className={`${PANEL} overflow-hidden`}>
-          <div className="p-4 border-b border-[#E5DED0] flex flex-wrap items-center gap-2.5 bg-[#FCFBF7]">
+          <div className="p-4 border-b border-[#E5DED0] flex flex-wrap items-center gap-2.5 bg-[#FBF7F0]">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="w-4 h-4 text-stone-400 absolute start-3 top-2.5" />
               <input
@@ -657,7 +657,7 @@ export function ReservationsModule() {
                 onClick={() => setStatusFilter(s)}
                 className={`px-3 py-1.5 text-xs border rounded-[2px] cursor-pointer ${
                   statusFilter === s
-                    ? 'bg-[#18271F] text-[#F6F2EA] border-[#18271F]'
+                    ? 'bg-[#1B140E] text-[#F6F0E6] border-[#1B140E]'
                     : 'bg-white border-[#DCD3C2]'
                 }`}
               >
@@ -668,7 +668,7 @@ export function ReservationsModule() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-[#F6F2EA] text-stone-600 border-b border-[#E5DED0]">
+              <thead className="bg-[#F6F0E6] text-stone-600 border-b border-[#E5DED0]">
                 <tr>
                   <th className="py-2.5 px-4 text-start font-medium">Réf.</th>
                   <th className="py-2.5 px-4 text-start font-medium">Client</th>
@@ -681,15 +681,15 @@ export function ReservationsModule() {
               </thead>
               <tbody className="divide-y divide-[#F0E9DC]">
                 {reservations.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#FCFBF7]">
-                    <td className="py-3 px-4 font-semibold text-[#18271F] tabular-nums">{r.reference}</td>
+                  <tr key={r.id} className="hover:bg-[#FBF7F0]">
+                    <td className="py-3 px-4 font-semibold text-[#1B140E] tabular-nums">{r.reference}</td>
                     <td className="py-3 px-4">
                       <p className="font-medium text-[#161513]">{r.guest_name}</p>
                       <p className="text-[11px] text-stone-500">{r.guest_phone || r.guest_email}</p>
                     </td>
                     <td className="py-3 px-4">
                       <p>{r.room_type_name}</p>
-                      <p className="text-[11px] text-[#9F7C38]">Ch. {r.room_number || 'Non assignée'}</p>
+                      <p className="text-[11px] text-[#946D26]">Ch. {r.room_number || 'Non assignée'}</p>
                     </td>
                     <td className="py-3 px-4 tabular-nums">
                       {r.check_in} → {r.check_out} ({r.nights}n)
@@ -705,7 +705,7 @@ export function ReservationsModule() {
                       <button
                         type="button"
                         onClick={() => setFolioId(r.id)}
-                        className="px-2.5 py-1 border border-[#DCD3C2] hover:border-[#9F7C38] rounded-[2px] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 border border-[#DCD3C2] hover:border-[#946D26] rounded-[2px] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Eye className="w-3 h-3" />
                         Folio
@@ -723,7 +723,7 @@ export function ReservationsModule() {
                         <button
                           type="button"
                           onClick={() => void handleStatus(r.id, 'Checked In')}
-                          className="px-2.5 py-1 bg-[#18271F] text-[#D9B66B] rounded-[2px] cursor-pointer"
+                          className="px-2.5 py-1 bg-[#1B140E] text-[#DAB45F] rounded-[2px] cursor-pointer"
                         >
                           Check-In
                         </button>
@@ -745,7 +745,7 @@ export function ReservationsModule() {
       ) : (
         /* Floor-Grouped Interactive Tape Chart with Fri/Sat Weekend Highlighting */
         <div className={`${PANEL} overflow-hidden`}>
-          <div className="p-4 border-b border-[#E5DED0] bg-[#FCFBF7] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 border-b border-[#E5DED0] bg-[#FBF7F0] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
               <span className="font-medium">Début :</span>
               <input
@@ -757,10 +757,10 @@ export function ReservationsModule() {
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-stone-500">
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 bg-[#18271F]" /> En séjour
+                <span className="w-2.5 h-2.5 bg-[#1B140E]" /> En séjour
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 bg-[#9F7C38]" /> Confirmée
+                <span className="w-2.5 h-2.5 bg-[#946D26]" /> Confirmée
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="w-2.5 h-2.5 bg-amber-300" /> En attente
@@ -772,8 +772,8 @@ export function ReservationsModule() {
           <div className="overflow-x-auto">
             <table className="w-full text-[11px] border-collapse">
               <thead>
-                <tr className="bg-[#F6F2EA] border-b border-[#E5DED0]">
-                  <th className="p-2.5 text-start border-e border-[#E5DED0] sticky start-0 bg-[#F6F2EA] min-w-[155px]">
+                <tr className="bg-[#F6F0E6] border-b border-[#E5DED0]">
+                  <th className="p-2.5 text-start border-e border-[#E5DED0] sticky start-0 bg-[#F6F0E6] min-w-[155px]">
                     Chambre / Catégorie
                   </th>
                   {calDays.map((d) => {
@@ -783,7 +783,7 @@ export function ReservationsModule() {
                       <th
                         key={d}
                         className={`p-2 text-center border-e border-[#EFE9DC] min-w-[58px] tabular-nums ${
-                          isWe ? 'bg-[#EFE6D4] text-[#7A2B29]' : ''
+                          isWe ? 'bg-[#EFE6D4] text-[#883024]' : ''
                         }`}
                       >
                         {d.slice(5)}
@@ -810,9 +810,9 @@ export function ReservationsModule() {
                           ? 'bg-amber-100 text-amber-900'
                           : booking
                             ? booking.status === 'Checked In'
-                              ? 'bg-[#18271F] text-[#D9B66B] cursor-pointer'
+                              ? 'bg-[#1B140E] text-[#DAB45F] cursor-pointer'
                               : booking.status === 'Confirmed'
-                                ? 'bg-[#9F7C38] text-white cursor-pointer'
+                                ? 'bg-[#946D26] text-white cursor-pointer'
                                 : 'bg-amber-200 text-amber-950 cursor-pointer'
                             : isWe
                               ? 'bg-[#FAF6EE]'
@@ -879,7 +879,7 @@ export function FrontDeskModule() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl text-[#161513] flex items-center gap-2.5">
-        <KeyRound className="w-5 h-5 text-[#9F7C38]" />
+        <KeyRound className="w-5 h-5 text-[#946D26]" />
         Réception — Arrivées &amp; Départs ({data.today})
       </h1>
 
@@ -887,9 +887,9 @@ export function FrontDeskModule() {
         <div className={`${PANEL} p-5 space-y-3`}>
           <h2 className="font-serif text-base text-[#161513]">Arrivées ({data.arrivals.length})</h2>
           {data.arrivals.map((r: any) => (
-            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FCFBF7] text-xs space-y-2">
+            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FBF7F0] text-xs space-y-2">
               <div className="flex justify-between">
-                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#9F7C38] cursor-pointer">
+                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#946D26] cursor-pointer">
                   {r.guest_name}
                 </button>
                 <span className="tabular-nums text-stone-500">{r.reference}</span>
@@ -898,7 +898,7 @@ export function FrontDeskModule() {
               <button
                 type="button"
                 onClick={() => void checkIn(r.id)}
-                className="w-full py-2 bg-[#18271F] text-[#D9B66B] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] cursor-pointer"
+                className="w-full py-2 bg-[#1B140E] text-[#DAB45F] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Check-In
@@ -911,9 +911,9 @@ export function FrontDeskModule() {
         <div className={`${PANEL} p-5 space-y-3`}>
           <h2 className="font-serif text-base text-[#161513]">Clients présents ({data.inHouse.length})</h2>
           {data.inHouse.map((r: any) => (
-            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FCFBF7] text-xs space-y-2">
+            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FBF7F0] text-xs space-y-2">
               <div className="flex justify-between items-center">
-                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#9F7C38] cursor-pointer">
+                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#946D26] cursor-pointer">
                   {r.guest_name}
                 </button>
                 <Badge value={`Ch. ${r.room_number || '?'}`} />
@@ -922,7 +922,7 @@ export function FrontDeskModule() {
               <button
                 type="button"
                 onClick={() => void checkOut(r.id)}
-                className="w-full py-2 border border-[#18271F] text-[#18271F] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] cursor-pointer"
+                className="w-full py-2 border border-[#1B140E] text-[#1B140E] font-medium inline-flex items-center justify-center gap-1.5 rounded-[2px] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Check-Out &amp; Ménage
@@ -935,9 +935,9 @@ export function FrontDeskModule() {
         <div className={`${PANEL} p-5 space-y-3`}>
           <h2 className="font-serif text-base text-[#161513]">Départs du jour ({data.departures.length})</h2>
           {data.departures.map((r: any) => (
-            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FCFBF7] text-xs space-y-2">
+            <div key={r.id} className="p-3.5 border border-[#EFE9DC] bg-[#FBF7F0] text-xs space-y-2">
               <div className="flex justify-between">
-                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#9F7C38] cursor-pointer">
+                <button type="button" onClick={() => setFolioId(r.id)} className="font-semibold hover:text-[#946D26] cursor-pointer">
                   {r.guest_name}
                 </button>
                 <span>Ch. {r.room_number}</span>
@@ -946,7 +946,7 @@ export function FrontDeskModule() {
               <button
                 type="button"
                 onClick={() => void checkOut(r.id)}
-                className="w-full py-2 bg-[#7A2B29] text-white font-medium rounded-[2px] cursor-pointer"
+                className="w-full py-2 bg-[#883024] text-white font-medium rounded-[2px] cursor-pointer"
               >
                 Finaliser le Check-Out
               </button>
@@ -1030,10 +1030,10 @@ export function RoomsRatesModule() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl text-[#161513] flex items-center gap-2.5">
-          <BedDouble className="w-5 h-5 text-[#9F7C38]" />
+          <BedDouble className="w-5 h-5 text-[#946D26]" />
           Chambres, Inventaire &amp; Tarification
         </h1>
-        {savedNotice && <span className="text-xs text-[#9F7C38] font-semibold">{savedNotice}</span>}
+        {savedNotice && <span className="text-xs text-[#946D26] font-semibold">{savedNotice}</span>}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1121,7 +1121,7 @@ export function RoomsRatesModule() {
             onChange={(e) => setRuleForm({ ...ruleForm, price_override: e.target.value })}
             className="px-2.5 py-2 border border-[#DCD3C2] rounded-[2px]"
           />
-          <button type="submit" className="px-3 py-2 bg-[#18271F] text-[#D9B66B] font-medium rounded-[2px] cursor-pointer">
+          <button type="submit" className="px-3 py-2 bg-[#1B140E] text-[#DAB45F] font-medium rounded-[2px] cursor-pointer">
             Ajouter règle
           </button>
         </form>
@@ -1154,7 +1154,7 @@ export function RoomsRatesModule() {
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
           {data.rooms.map((rm: any) => (
-            <div key={rm.id} className="p-3 border border-[#E5DED0] bg-[#FCFBF7] text-xs flex flex-col justify-between gap-2">
+            <div key={rm.id} className="p-3 border border-[#E5DED0] bg-[#FBF7F0] text-xs flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
                 <strong className="tabular-nums">Ch. {rm.room_number}</strong>
                 <Badge value={rm.is_blocked ? 'Maintenance' : rm.status} />
@@ -1163,7 +1163,7 @@ export function RoomsRatesModule() {
               <button
                 type="button"
                 onClick={() => void toggleBlockRoom(rm)}
-                className="text-[11px] underline text-[#9F7C38] text-start cursor-pointer"
+                className="text-[11px] underline text-[#946D26] text-start cursor-pointer"
               >
                 {rm.is_blocked ? 'Débloquer' : 'Bloquer maintenance'}
               </button>
@@ -1211,7 +1211,7 @@ export function HousekeepingModule() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl text-[#161513] flex items-center gap-2.5">
-        <Sparkles className="w-5 h-5 text-[#9F7C38]" />
+        <Sparkles className="w-5 h-5 text-[#946D26]" />
         Gouvernante &amp; État des Chambres
       </h1>
 
@@ -1220,7 +1220,7 @@ export function HousekeepingModule() {
           <h2 className="font-serif text-base text-[#161513]">État de propreté en direct</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             {data.rooms.map((rm: any) => (
-              <div key={rm.id} className="p-3 border border-[#E5DED0] bg-[#FCFBF7] space-y-2">
+              <div key={rm.id} className="p-3 border border-[#E5DED0] bg-[#FBF7F0] space-y-2">
                 <div className="flex justify-between items-center">
                   <strong>Ch. {rm.room_number}</strong>
                   <Badge value={rm.housekeeping_status} />
@@ -1250,7 +1250,7 @@ export function HousekeepingModule() {
           <h2 className="font-serif text-base text-[#161513]">Tâches de ménage ({data.tasks.length})</h2>
           <div className="space-y-2.5 text-xs">
             {data.tasks.map((task: any) => (
-              <div key={task.id} className="p-3.5 border border-[#EFE9DC] bg-[#FCFBF7] flex items-center justify-between gap-3">
+              <div key={task.id} className="p-3.5 border border-[#EFE9DC] bg-[#FBF7F0] flex items-center justify-between gap-3">
                 <div>
                   <p className="font-semibold">
                     Ch. {task.room_number} · {task.task_type}
@@ -1261,7 +1261,7 @@ export function HousekeepingModule() {
                   <button
                     type="button"
                     onClick={() => void completeTask(task.id)}
-                    className="px-3 py-1.5 bg-[#18271F] text-[#D9B66B] rounded-[2px] inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    className="px-3 py-1.5 bg-[#1B140E] text-[#DAB45F] rounded-[2px] inline-flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <Check className="w-3 h-3" />
                     Terminer
@@ -1307,7 +1307,7 @@ export function GuestsModule() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl text-[#161513] flex items-center gap-2.5">
-          <Users className="w-5 h-5 text-[#9F7C38]" />
+          <Users className="w-5 h-5 text-[#946D26]" />
           Fichier Clients &amp; Fidélité (CRM)
         </h1>
         <input
@@ -1321,7 +1321,7 @@ export function GuestsModule() {
 
       <div className={`${PANEL} overflow-x-auto`}>
         <table className="w-full text-xs">
-          <thead className="bg-[#F6F2EA] text-stone-600 border-b border-[#E5DED0]">
+          <thead className="bg-[#F6F0E6] text-stone-600 border-b border-[#E5DED0]">
             <tr>
               <th className="py-2.5 px-4 text-start">Client</th>
               <th className="py-2.5 px-4 text-start">Coordonnées</th>
@@ -1332,7 +1332,7 @@ export function GuestsModule() {
           </thead>
           <tbody className="divide-y divide-[#F0E9DC]">
             {guests.map((g) => (
-              <tr key={g.id} className="hover:bg-[#FCFBF7]">
+              <tr key={g.id} className="hover:bg-[#FBF7F0]">
                 <td className="py-3 px-4 font-semibold">{g.full_name}</td>
                 <td className="py-3 px-4 text-stone-600">
                   {g.email} {g.phone ? `· ${g.phone}` : ''}

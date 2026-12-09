@@ -26,7 +26,7 @@ export function ReadingProgressBar() {
     >
       <div
         style={{ width: `${pct}%` }}
-        className="h-full bg-gradient-to-r from-[#9F7C38] via-[#E2C176] to-[#9F7C38] transition-[width] duration-150 ease-out"
+        className="h-full bg-gradient-to-r from-[#946D26] via-[#E2C176] to-[#946D26] transition-[width] duration-150 ease-out"
       />
     </div>
   );

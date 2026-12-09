@@ -65,7 +65,7 @@ export function AdminCommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[95] bg-[#0C1410]/65 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
+      className="fixed inset-0 z-[95] bg-[#0B0805]/65 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
       onClick={onClose}
     >
       <div
@@ -76,7 +76,7 @@ export function AdminCommandPalette({
         className="w-full max-w-xl bg-white border border-[#D8CEBC] shadow-2xl overflow-hidden rounded-[2px]"
       >
         <div className="px-4 py-3.5 border-b border-[#E8E0D2] flex items-center gap-3">
-          <Search className="w-4 h-4 text-[#9F7C38] shrink-0" />
+          <Search className="w-4 h-4 text-[#946D26] shrink-0" />
           <input
             autoFocus
             type="text"
@@ -104,9 +104,9 @@ export function AdminCommandPalette({
                 onClose();
                 onOpenCopilot();
               }}
-              className="w-full px-3 py-2.5 flex items-center gap-2.5 text-start hover:bg-[#F6F2EA] text-[#18271F] font-medium rounded-[2px] cursor-pointer"
+              className="w-full px-3 py-2.5 flex items-center gap-2.5 text-start hover:bg-[#F6F0E6] text-[#1B140E] font-medium rounded-[2px] cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-[#9F7C38]" />
+              <Sparkles className="w-4 h-4 text-[#946D26]" />
               <span>Demander un briefing exécutif au Copilote IA</span>
             </button>
           </div>
@@ -123,10 +123,10 @@ export function AdminCommandPalette({
                     onSelectModule('reservations');
                     onClose();
                   }}
-                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F2EA] rounded-[2px] cursor-pointer"
+                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F0E6] rounded-[2px] cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <ClipboardList className="w-3.5 h-3.5 text-[#9F7C38]" />
+                    <ClipboardList className="w-3.5 h-3.5 text-[#946D26]" />
                     <strong className="tabular-nums">{r.reference}</strong>
                     <span className="text-stone-600">{r.guest_name}</span>
                   </span>
@@ -148,10 +148,10 @@ export function AdminCommandPalette({
                     onSelectModule('guests');
                     onClose();
                   }}
-                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F2EA] rounded-[2px] cursor-pointer"
+                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F0E6] rounded-[2px] cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <Users className="w-3.5 h-3.5 text-[#9F7C38]" />
+                    <Users className="w-3.5 h-3.5 text-[#946D26]" />
                     <span>{g.full_name}</span>
                   </span>
                   <span className="text-stone-500">{g.phone || g.email}</span>
@@ -172,10 +172,10 @@ export function AdminCommandPalette({
                     onSelectModule('rooms');
                     onClose();
                   }}
-                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F2EA] rounded-[2px] cursor-pointer"
+                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F0E6] rounded-[2px] cursor-pointer"
                 >
                   <span className="flex items-center gap-2">
-                    <BedDouble className="w-3.5 h-3.5 text-[#9F7C38]" />
+                    <BedDouble className="w-3.5 h-3.5 text-[#946D26]" />
                     <strong>Ch. {rm.room_number}</strong>
                     <span className="text-stone-500">{rm.name_fr}</span>
                   </span>
@@ -196,7 +196,7 @@ export function AdminCommandPalette({
                   onSelectModule(n.id);
                   onClose();
                 }}
-                className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F2EA] rounded-[2px] cursor-pointer"
+                className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#F6F0E6] rounded-[2px] cursor-pointer"
               >
                 <span className="font-medium text-[#161513]">{n.label}</span>
                 <span className="text-[11px] text-stone-400">{n.group}</span>

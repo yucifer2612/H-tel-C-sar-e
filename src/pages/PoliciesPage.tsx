@@ -8,7 +8,7 @@ export function PoliciesPage() {
 
   return (
     <div className="pt-[64px] lg:pt-[76px]">
-      <section className="bg-[#1C2B23] text-[#F7F4EE] py-12 sm:py-16 border-b border-[#D4AF63]/20">
+      <section className="bg-[#221912] text-[#F7F4EE] py-12 sm:py-16 border-b border-[#D8B15B]/20">
         <div className="max-w-[1100px] mx-auto px-4 sm:px-8 space-y-3">
           <h1 className="type-display text-[#F7F4EE]">{t.nav.policies}</h1>
           <p className="text-[#D4CEC2] text-sm">{settings.legalName}</p>

@@ -102,22 +102,22 @@ export function Navbar() {
       <header
         data-testid="site-header"
         data-scrolled={scrolled ? 'true' : 'false'}
-        className={`fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top,0px)] text-[#F6F2EA] transition-[background-color,border-color,box-shadow] duration-300 ease-out ${
+        className={`fixed top-0 inset-x-0 z-50 pt-[env(safe-area-inset-top,0px)] text-[#F6F0E6] transition-[background-color,border-color,box-shadow] duration-300 ease-out ${
           solid
-            ? 'bg-[#15221B]/95 backdrop-blur-md border-b border-[#D9B66B]/20 shadow-[0_8px_28px_rgba(8,14,11,0.28)]'
-            : 'bg-gradient-to-b from-[#0D1611]/84 via-[#0D1611]/40 to-transparent border-b border-transparent'
+            ? 'bg-[#17110C]/95 backdrop-blur-md border-b border-[#DAB45F]/20 shadow-[0_8px_28px_rgba(9, 6, 4,0.28)]'
+            : 'bg-gradient-to-b from-[#0D0906]/84 via-[#0D0906]/40 to-transparent border-b border-transparent'
         }`}
       >
         {previewMode && (
-          <div className="bg-[#D9B66B] text-[#0F1914] text-xs font-semibold text-center py-1 px-4">
+          <div className="bg-[#DAB45F] text-[#110C08] text-xs font-semibold text-center py-1 px-4">
             Mode aperçu brouillon CMS · Contenu non publié
           </div>
         )}
         {!previewMode && announcement && (
-          <div className="bg-[#0F1914] text-[#F6F2EA] text-xs text-center py-1.5 px-4 border-b border-[#D9B66B]/20">
+          <div className="bg-[#110C08] text-[#F6F0E6] text-xs text-center py-1.5 px-4 border-b border-[#DAB45F]/20">
             <AppLink
               to={cms?.announcement?.ctaLink || '/booking'}
-              className="hover:text-[#D9B66B] transition-colors"
+              className="hover:text-[#DAB45F] transition-colors"
             >
               {announcement}
             </AppLink>
@@ -145,12 +145,12 @@ export function Navbar() {
                   key={item.to}
                   to={item.to}
                   className={`relative py-2 text-[14px] font-medium transition-colors ${
-                    active ? 'text-[#D9B66B]' : 'text-[#F6F2EA]/88 hover:text-[#F6F2EA]'
+                    active ? 'text-[#DAB45F]' : 'text-[#F6F0E6]/88 hover:text-[#F6F0E6]'
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D9B66B]" />
+                    <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#DAB45F]" />
                   )}
                 </AppLink>
               );
@@ -167,10 +167,10 @@ export function Navbar() {
                 aria-haspopup="menu"
                 aria-label={t.nav.language}
                 data-testid="lang-selector-btn"
-                className={`inline-flex items-center justify-center gap-1.5 h-10 min-w-[44px] px-2.5 text-xs font-medium text-[#F6F2EA]/92 hover:text-[#D9B66B] border rounded-[2px] transition-colors cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 h-10 min-w-[44px] px-2.5 text-xs font-medium text-[#F6F0E6]/92 hover:text-[#DAB45F] border rounded-[2px] transition-colors cursor-pointer ${
                   langOpen
-                    ? 'border-[#D9B66B] bg-[#18271F]/90 text-[#D9B66B]'
-                    : 'border-[#F6F2EA]/22 bg-[#0F1914]/35 hover:border-[#D9B66B]/55'
+                    ? 'border-[#DAB45F] bg-[#1B140E]/90 text-[#DAB45F]'
+                    : 'border-[#F6F0E6]/22 bg-[#110C08]/35 hover:border-[#DAB45F]/55'
                 }`}
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -191,7 +191,7 @@ export function Navbar() {
                     exit={{ opacity: 0, y: 4 }}
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     role="menu"
-                    className="absolute end-0 mt-2 w-44 bg-[#15221B] border border-[#D9B66B]/30 shadow-[0_18px_40px_rgba(8,14,11,0.5)] rounded-[2px] py-1 z-50"
+                    className="absolute end-0 mt-2 w-44 bg-[#17110C] border border-[#DAB45F]/30 shadow-[0_18px_40px_rgba(9, 6, 4,0.5)] rounded-[2px] py-1 z-50"
                   >
                     {LANG_OPTIONS.map((opt) => (
                       <button
@@ -205,8 +205,8 @@ export function Navbar() {
                         }}
                         className={`w-full min-h-[42px] px-3.5 py-2 text-sm flex items-center justify-between text-start transition-colors cursor-pointer ${
                           opt.code === locale
-                            ? 'text-[#D9B66B] bg-[#F6F2EA]/7 font-medium'
-                            : 'text-[#F6F2EA]/88 hover:bg-[#F6F2EA]/8'
+                            ? 'text-[#DAB45F] bg-[#F6F0E6]/7 font-medium'
+                            : 'text-[#F6F0E6]/88 hover:bg-[#F6F0E6]/8'
                         }`}
                       >
                         <span>{opt.native}</span>
@@ -227,7 +227,7 @@ export function Navbar() {
               onClick={toggleTheme}
               data-testid="header-theme-toggle"
               aria-label={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
-              className="hidden md:inline-flex items-center justify-center w-10 h-10 text-[#F6F2EA]/88 hover:text-[#D9B66B] border border-transparent hover:border-[#F6F2EA]/20 rounded-[2px] transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center w-10 h-10 text-[#F6F0E6]/88 hover:text-[#DAB45F] border border-transparent hover:border-[#F6F0E6]/20 rounded-[2px] transition-colors cursor-pointer"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4" aria-hidden="true" />
@@ -256,7 +256,7 @@ export function Navbar() {
               aria-label={t.nav.menuOpen}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-drawer"
-              className="xl:hidden inline-flex items-center justify-center w-11 h-10 text-[#F6F2EA] hover:text-[#D9B66B] border border-[#F6F2EA]/24 bg-[#0F1914]/35 hover:border-[#D9B66B]/60 rounded-[2px] transition-colors cursor-pointer"
+              className="xl:hidden inline-flex items-center justify-center w-11 h-10 text-[#F6F0E6] hover:text-[#DAB45F] border border-[#F6F0E6]/24 bg-[#110C08]/35 hover:border-[#DAB45F]/60 rounded-[2px] transition-colors cursor-pointer"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -276,10 +276,10 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[75] bg-[#0F1914] text-[#F6F2EA] flex flex-col overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+            className="fixed inset-0 z-[75] bg-[#110C08] text-[#F6F0E6] flex flex-col overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
           >
             {/* Drawer Header */}
-            <div className="px-4 sm:px-6 h-[64px] shrink-0 flex items-center justify-between gap-3 border-b border-[#D9B66B]/18 bg-[#132019]">
+            <div className="px-4 sm:px-6 h-[64px] shrink-0 flex items-center justify-between gap-3 border-b border-[#DAB45F]/18 bg-[#132019]">
               <AppLink
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
@@ -292,7 +292,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 data-testid="mobile-menu-close-btn"
                 aria-label={t.nav.menuClose}
-                className="inline-flex items-center justify-center w-11 h-11 text-[#F6F2EA] hover:text-[#D9B66B] border border-[#F6F2EA]/22 hover:border-[#D9B66B]/60 rounded-[2px] transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center w-11 h-11 text-[#F6F0E6] hover:text-[#DAB45F] border border-[#F6F0E6]/22 hover:border-[#DAB45F]/60 rounded-[2px] transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -313,14 +313,14 @@ export function Navbar() {
                       >
                         <AppLink
                           to={item.to}
-                          className={`flex items-center justify-between py-3.5 font-serif text-[1.4rem] sm:text-[1.75rem] border-b border-[#F6F2EA]/10 transition-colors ${
-                            active ? 'text-[#D9B66B]' : 'text-[#F6F2EA] hover:text-[#D9B66B]'
+                          className={`flex items-center justify-between py-3.5 font-serif text-[1.4rem] sm:text-[1.75rem] border-b border-[#F6F0E6]/10 transition-colors ${
+                            active ? 'text-[#DAB45F]' : 'text-[#F6F0E6] hover:text-[#DAB45F]'
                           }`}
                         >
                           <span>{item.label}</span>
                           {active && (
                             <span
-                              className="w-2 h-2 rounded-full bg-[#D9B66B] shrink-0"
+                              className="w-2 h-2 rounded-full bg-[#DAB45F] shrink-0"
                               aria-hidden="true"
                             />
                           )}
@@ -347,13 +347,13 @@ export function Navbar() {
                 </div>
 
                 {/* Mobile Preferences: Language & Theme Switcher */}
-                <div className="mt-7 pt-5 border-t border-[#D9B66B]/18 space-y-4">
+                <div className="mt-7 pt-5 border-t border-[#DAB45F]/18 space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs font-medium text-[#C9C1B3]">{t.nav.language}</span>
                     <div
                       role="group"
                       aria-label={t.nav.language}
-                      className="inline-flex border border-[#F6F2EA]/20 rounded-[2px] overflow-hidden"
+                      className="inline-flex border border-[#F6F0E6]/20 rounded-[2px] overflow-hidden"
                     >
                       {LANG_OPTIONS.map((opt) => (
                         <button
@@ -363,8 +363,8 @@ export function Navbar() {
                           data-testid={`drawer-lang-${opt.code}`}
                           className={`min-h-[40px] px-3.5 text-xs font-medium transition-colors cursor-pointer ${
                             locale === opt.code
-                              ? 'bg-[#D9B66B] text-[#0F1914] font-semibold'
-                              : 'bg-[#18271F]/70 text-[#F6F2EA]/85 hover:text-[#D9B66B]'
+                              ? 'bg-[#DAB45F] text-[#110C08] font-semibold'
+                              : 'bg-[#1B140E]/70 text-[#F6F0E6]/85 hover:text-[#DAB45F]'
                           }`}
                         >
                           {opt.short}
@@ -379,16 +379,16 @@ export function Navbar() {
                       type="button"
                       onClick={toggleTheme}
                       data-testid="drawer-theme-toggle"
-                      className="inline-flex items-center gap-2 min-h-[42px] px-3.5 text-xs font-medium text-[#F6F2EA] bg-[#18271F]/80 border border-[#D9B66B]/30 hover:border-[#D9B66B] rounded-[2px] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 min-h-[42px] px-3.5 text-xs font-medium text-[#F6F0E6] bg-[#1B140E]/80 border border-[#DAB45F]/30 hover:border-[#DAB45F] rounded-[2px] transition-colors cursor-pointer"
                     >
                       {theme === 'dark' ? (
                         <>
-                          <Sun className="w-4 h-4 text-[#D9B66B]" aria-hidden="true" />
+                          <Sun className="w-4 h-4 text-[#DAB45F]" aria-hidden="true" />
                           <span>{t.nav.themeLight}</span>
                         </>
                       ) : (
                         <>
-                          <Moon className="w-4 h-4 text-[#D9B66B]" aria-hidden="true" />
+                          <Moon className="w-4 h-4 text-[#DAB45F]" aria-hidden="true" />
                           <span>{t.nav.themeDark}</span>
                         </>
                       )}
@@ -401,7 +401,7 @@ export function Navbar() {
                       <a
                         href={`tel:${settings.phone.replace(/\s+/g, '')}`}
                         dir="ltr"
-                        className="inline-flex items-center gap-1.5 text-[#D9B66B] hover:text-[#F6F2EA] font-medium tabular-nums py-1"
+                        className="inline-flex items-center gap-1.5 text-[#DAB45F] hover:text-[#F6F0E6] font-medium tabular-nums py-1"
                       >
                         <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{settings.phone}</span>
@@ -413,7 +413,7 @@ export function Navbar() {
 
               {/* Tablet Architectural Frame */}
               <div className="hidden md:block md:col-span-5">
-                <div className="overflow-hidden border border-[#D9B66B]/28">
+                <div className="overflow-hidden border border-[#DAB45F]/28">
                   <HotelImage
                     src="/images/balcony-lighthouse-view.jpg"
                     alt={t.hero.vignetteCaption}

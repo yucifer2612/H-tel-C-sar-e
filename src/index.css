@@ -4,36 +4,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   HÔTEL CÉSARÉE — CHERCHELL, ALGERIA · HISTOIRE ET CULTURE (V2 PALACE SYSTEM)
-   Architectural Heritage Palette:
-     • Travertine Limestone Canvas:  #F6F2EA
-     • Alabaster Plaster Surface:    #FCFBF7
-     • Elevated Stone Card:          #FFFFFF
-     • Deep Cypress Olive:           #18271F (Obsidian Cypress: #0F1914)
-     • Historic Wrought Iron Ink:    #161513 (Muted Stone: #5A554E)
-     • Antique Brass / Césarée Gold: #9F7C38 (Luminous Brass on Dark: #D9B66B)
-     • Cherchell Crimson Awning:     #7A2B29
+   HÔTEL CÉSARÉE — CHERCHELL, ALGERIA · HISTOIRE ET CULTURE
+   Harmonized Architectural Heritage Palette (drawn from official crest & photos):
+     • Roman Travertine Canvas:      #F6F0E6
+     • Sunlit Limestone Plaster:     #FBF7F0
+     • Elevated Cream Card:          #FFFDF9
+     • Deep Espresso Walnut-Bronze:  #1B140E (Obsidian Bronze: #110C08)
+     • Warm Espresso Ink:            #1F1812 (Muted Walnut-Taupe: #625447)
+     • Burnished Césarée Gold:       #946D26 (Luminous Crest Gold: #DAB45F)
+     • Terracotta Crimson Awning:    #883024
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  --cs-canvas: #F6F2EA;
-  --cs-alabaster: #FCFBF7;
-  --cs-card: #FFFFFF;
-  --cs-hairline: #E3DACB;
-  --cs-hairline-strong: #CEC2AE;
-  --cs-cypress: #18271F;
-  --cs-cypress-deep: #0F1914;
-  --cs-ink: #161513;
-  --cs-ink-muted: #5A554E;
-  --cs-brass: #9F7C38;
-  --cs-brass-bright: #D9B66B;
-  --cs-crimson: #7A2B29;
-  --cs-on-dark: #F6F2EA;
-  --cs-on-dark-muted: #C9C1B3;
-  --cs-shadow-soft: 0 10px 34px -14px rgba(24, 39, 31, 0.14), 0 2px 8px -2px rgba(24, 39, 31, 0.06);
-  --cs-shadow-elevated: 0 24px 64px -22px rgba(15, 25, 20, 0.28), 0 6px 18px -6px rgba(15, 25, 20, 0.1);
+  --cs-canvas: #F6F0E6;
+  --cs-alabaster: #FBF7F0;
+  --cs-card: #FFFDF9;
+  --cs-hairline: #E2D5C2;
+  --cs-hairline-strong: #CBB99E;
+  --cs-cypress: #1B140E;
+  --cs-cypress-deep: #110C08;
+  --cs-ink: #1F1812;
+  --cs-ink-muted: #625447;
+  --cs-brass: #946D26;
+  --cs-brass-bright: #DAB45F;
+  --cs-crimson: #883024;
+  --cs-on-dark: #F7F0E4;
+  --cs-on-dark-muted: #CFC2AE;
+  --cs-shadow-soft: 0 10px 34px -14px rgba(27, 20, 14, 0.14), 0 2px 8px -2px rgba(27, 20, 14, 0.06);
+  --cs-shadow-elevated: 0 24px 64px -22px rgba(17, 12, 8, 0.28), 0 6px 18px -6px rgba(17, 12, 8, 0.1);
 
   /* Editorial Spacing & Layout Rhythm Tokens */
   --cs-header-h-mobile: 64px;
@@ -49,19 +49,19 @@
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --cs-canvas: #101713;
-  --cs-alabaster: #151F1A;
-  --cs-card: #1A2620;
-  --cs-hairline: #283830;
-  --cs-hairline-strong: #394D43;
-  --cs-cypress: #0D1511;
-  --cs-cypress-deep: #080E0B;
+  --cs-canvas: #110C09;
+  --cs-alabaster: #18120D;
+  --cs-card: #211812;
+  --cs-hairline: #34281E;
+  --cs-hairline-strong: #4A392B;
+  --cs-cypress: #0C0906;
+  --cs-cypress-deep: #070503;
   --cs-ink: #F5F0E6;
   --cs-ink-muted: #B8B0A3;
-  --cs-brass: #D9B66B;
-  --cs-brass-bright: #E8CA85;
+  --cs-brass: #DAB45F;
+  --cs-brass-bright: #EBD08A;
   --cs-crimson: #BA5350;
-  --cs-on-dark: #F6F2EA;
+  --cs-on-dark: #F6F0E6;
   --cs-on-dark-muted: #C9C1B3;
   --cs-shadow-soft: 0 12px 36px -14px rgba(0, 0, 0, 0.45);
   --cs-shadow-elevated: 0 26px 70px -20px rgba(0, 0, 0, 0.65);
@@ -102,7 +102,7 @@ html[data-theme="dark"] {
     font-feature-settings: "liga" 1, "kern" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    -webkit-tap-highlight-color: rgba(217, 182, 107, 0.16);
+    -webkit-tap-highlight-color: rgba(218, 180, 95, 0.16);
     overflow-x: clip;
   }
 
@@ -231,7 +231,7 @@ html[data-theme="dark"] {
     content: "";
     position: absolute;
     inset: 6px;
-    border: 1px solid rgba(159, 124, 56, 0.22);
+    border: 1px solid rgba(148, 109, 38, 0.22);
     pointer-events: none;
   }
 
@@ -274,14 +274,14 @@ html[data-theme="dark"] {
     content: "";
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(159, 124, 56, 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgba(148, 109, 38, 0.45), transparent);
   }
 
   /* Subtle Mineral Grain Background */
   .cs-mineral-surface {
     background-image:
-      radial-gradient(rgba(159, 124, 56, 0.045) 1px, transparent 0),
-      radial-gradient(rgba(24, 39, 31, 0.025) 1px, transparent 0);
+      radial-gradient(rgba(148, 109, 38, 0.045) 1px, transparent 0),
+      radial-gradient(rgba(27, 20, 14, 0.025) 1px, transparent 0);
     background-size: 36px 36px;
     background-position: 0 0, 18px 18px;
   }
@@ -294,7 +294,7 @@ html[data-theme="dark"] {
     gap: 0.5rem;
     padding: 0.78rem 1.5rem;
     background-color: var(--cs-cypress);
-    color: #F6F2EA;
+    color: #F6F0E6;
     border: 1px solid var(--cs-cypress);
     border-radius: 2px;
     font-size: 0.875rem;
@@ -307,17 +307,17 @@ html[data-theme="dark"] {
   .cs-btn-primary:hover:not(:disabled) {
     background-color: var(--cs-cypress-deep);
     border-color: var(--cs-brass-bright);
-    box-shadow: 0 10px 24px -10px rgba(15, 25, 20, 0.45);
+    box-shadow: 0 10px 24px -10px rgba(17, 12, 8, 0.45);
     transform: translateY(-1px);
   }
   html[data-theme="dark"] .cs-btn-primary {
-    background-color: #D9B66B;
-    border-color: #D9B66B;
-    color: #0F1914;
+    background-color: #DAB45F;
+    border-color: #DAB45F;
+    color: #110C08;
   }
   html[data-theme="dark"] .cs-btn-primary:hover:not(:disabled) {
-    background-color: #E8CA85;
-    border-color: #E8CA85;
+    background-color: #EBD08A;
+    border-color: #EBD08A;
   }
 
   .cs-btn-brass {
@@ -326,22 +326,22 @@ html[data-theme="dark"] {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.78rem 1.5rem;
-    background: linear-gradient(180deg, #E2C176 0%, #CFA854 100%);
-    color: #0F1914;
-    border: 1px solid #DFBD70;
+    background: linear-gradient(180deg, #E8C779 0%, #CEA347 100%);
+    color: #130D08;
+    border: 1px solid #E4C16F;
     border-radius: 2px;
     font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.015em;
+    letter-spacing: 0.02em;
     line-height: 1.2;
-    box-shadow: 0 10px 26px -12px rgba(217, 182, 107, 0.55);
+    box-shadow: 0 12px 28px -12px rgba(218, 180, 95, 0.58);
     transition: filter 200ms ease, transform 220ms ease, box-shadow 220ms ease;
     cursor: pointer;
   }
   .cs-btn-brass:hover:not(:disabled) {
     filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 14px 30px -10px rgba(217, 182, 107, 0.65);
+    box-shadow: 0 14px 30px -10px rgba(218, 180, 95, 0.65);
   }
 
   .cs-btn-outline {
@@ -363,7 +363,7 @@ html[data-theme="dark"] {
   .cs-btn-outline:hover:not(:disabled) {
     border-color: var(--cs-brass);
     color: var(--cs-brass);
-    background-color: rgba(159, 124, 56, 0.06);
+    background-color: rgba(148, 109, 38, 0.06);
   }
 
   .cs-btn-outline-light {
@@ -372,9 +372,9 @@ html[data-theme="dark"] {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.75rem 1.45rem;
-    background-color: rgba(15, 25, 20, 0.42);
+    background-color: rgba(17, 12, 8, 0.42);
     backdrop-filter: blur(8px);
-    color: #F6F2EA;
+    color: #F6F0E6;
     border: 1px solid rgba(246, 242, 234, 0.36);
     border-radius: 2px;
     font-size: 0.875rem;
@@ -384,8 +384,8 @@ html[data-theme="dark"] {
     cursor: pointer;
   }
   .cs-btn-outline-light:hover:not(:disabled) {
-    border-color: #D9B66B;
-    background-color: rgba(217, 182, 107, 0.16);
+    border-color: #DAB45F;
+    background-color: rgba(218, 180, 95, 0.16);
   }
 
   @media (min-width: 640px) {
@@ -410,7 +410,7 @@ html[data-theme="dark"] {
   /* Heritage Entrance Intro Texture & Specular Champagne Sheen */
   .cs-intro-grain {
     background-image:
-      radial-gradient(rgba(217, 182, 107, 0.055) 1px, transparent 0),
+      radial-gradient(rgba(218, 180, 95, 0.055) 1px, transparent 0),
       radial-gradient(rgba(250, 246, 238, 0.025) 1px, transparent 0);
     background-size: 28px 28px;
     background-position: 0 0, 14px 14px;
@@ -465,7 +465,7 @@ html[data-theme="dark"] {
   transition: filter 260ms ease;
 }
 html[data-theme="dark"] .cs-map-editorial .leaflet-tile-pane {
-  filter: invert(0.92) hue-rotate(155deg) saturate(0.42) sepia(0.18) brightness(0.84) contrast(1.06);
+  filter: invert(0.92) hue-rotate(188deg) saturate(0.38) sepia(0.28) brightness(0.84) contrast(1.06);
 }
 .cs-map-minimal .leaflet-tile-pane {
   filter: sepia(0.22) saturate(0.32) contrast(0.98) brightness(1.01);
@@ -500,7 +500,7 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
   height: 44px;
   margin-left: -22px;
   border-radius: 999px;
-  background: rgba(217, 182, 107, 0.34);
+  background: rgba(218, 180, 95, 0.34);
   animation: cs-map-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   pointer-events: none;
 }
@@ -511,9 +511,9 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  background: #18271F;
-  border: 2.5px solid #D9B66B;
-  box-shadow: 0 10px 24px -6px rgba(10, 18, 14, 0.65), 0 0 0 2px rgba(24, 39, 31, 0.55);
+  background: #1B140E;
+  border: 2.5px solid #DAB45F;
+  box-shadow: 0 10px 24px -6px rgba(11, 8, 5, 0.65), 0 0 0 2px rgba(27, 20, 14, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,16 +548,16 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
   margin-top: -1px;
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
-  border-top: 8px solid #D9B66B;
-  filter: drop-shadow(0 3px 4px rgba(10, 18, 14, 0.4));
+  border-top: 8px solid #DAB45F;
+  filter: drop-shadow(0 3px 4px rgba(11, 8, 5, 0.4));
 }
 
 .cs-pin-hotel-label {
   margin-top: 3px;
   padding: 2.5px 8px;
-  background: #18271F;
+  background: #1B140E;
   color: #FAF6EE;
-  border: 1px solid rgba(217, 182, 107, 0.72);
+  border: 1px solid rgba(218, 180, 95, 0.72);
   border-radius: 2px;
   font-family: var(--font-display);
   font-size: 10.5px;
@@ -565,7 +565,7 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
   letter-spacing: 0.04em;
   line-height: 1.25;
   white-space: nowrap;
-  box-shadow: 0 6px 14px -4px rgba(10, 18, 14, 0.55);
+  box-shadow: 0 6px 14px -4px rgba(11, 8, 5, 0.55);
 }
 
 .cs-pin-landmark {
@@ -573,10 +573,10 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
   height: 30px;
   margin: 2px;
   border-radius: 999px;
-  background: #18271F;
+  background: #1B140E;
   color: #FAF6EE;
-  border: 1.75px solid #D9B66B;
-  box-shadow: 0 6px 14px -4px rgba(10, 18, 14, 0.5);
+  border: 1.75px solid #DAB45F;
+  box-shadow: 0 6px 14px -4px rgba(11, 8, 5, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -595,11 +595,11 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
 }
 
 .cs-pin-landmark.is-active {
-  background: #D9B66B;
-  color: #0F1914;
-  border-color: #18271F;
+  background: #DAB45F;
+  color: #110C08;
+  border-color: #1B140E;
   transform: scale(1.22);
-  box-shadow: 0 0 0 4px rgba(217, 182, 107, 0.35), 0 8px 18px -4px rgba(10, 18, 14, 0.55);
+  box-shadow: 0 0 0 4px rgba(218, 180, 95, 0.35), 0 8px 18px -4px rgba(11, 8, 5, 0.55);
 }
 
 .cs-pin-user {
@@ -627,18 +627,18 @@ html[data-theme="dark"] .cs-map-minimal .leaflet-tile-pane {
 }
 
 .leaflet-tooltip.cs-map-tooltip {
-  background: #18271F;
+  background: #1B140E;
   color: #FAF6EE;
-  border: 1px solid rgba(217, 182, 107, 0.65);
+  border: 1px solid rgba(218, 180, 95, 0.65);
   border-radius: 2px;
   padding: 4px 9px;
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
-  box-shadow: 0 8px 20px -6px rgba(10, 18, 14, 0.55);
+  box-shadow: 0 8px 20px -6px rgba(11, 8, 5, 0.55);
 }
 .leaflet-tooltip-top.cs-map-tooltip::before {
-  border-top-color: #18271F;
+  border-top-color: #1B140E;
 }
 
 @keyframes cs-map-pulse {

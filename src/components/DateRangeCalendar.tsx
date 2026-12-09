@@ -203,9 +203,9 @@ export function DateRangeCalendar({
                       disabled
                         ? 'text-stone-muted/35 cursor-not-allowed'
                         : isStart || isEnd
-                          ? 'bg-[#18271F] text-[#F6F2EA] border border-[#D9B66B] font-semibold cursor-pointer'
+                          ? 'bg-[#1B140E] text-[#F6F0E6] border border-[#DAB45F] font-semibold cursor-pointer'
                           : inRange
-                            ? 'bg-[#D9B66B]/22 text-iron-ink cursor-pointer'
+                            ? 'bg-[#DAB45F]/22 text-iron-ink cursor-pointer'
                             : 'text-iron-ink hover:bg-brass/15 hover:border-brass cursor-pointer'
                     }`}
                   >

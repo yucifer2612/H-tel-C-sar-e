@@ -53,7 +53,7 @@ function AppShell() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#0F1914] text-[#F6F2EA] flex items-center justify-center text-sm font-serif">
+          <div className="min-h-screen bg-[#110C08] text-[#F6F0E6] flex items-center justify-center text-sm font-serif">
             Chargement du portail exécutif Hôtel Césarée…
           </div>
         }
@@ -72,7 +72,7 @@ function AppShell() {
         <div className="min-h-screen flex flex-col bg-stone-canvas text-iron-ink transition-colors duration-200">
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[120] focus:px-4 focus:py-2 focus:bg-[#18271F] focus:text-[#F6F2EA] focus:border focus:border-[#D9B66B] focus:text-sm"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[120] focus:px-4 focus:py-2 focus:bg-[#1B140E] focus:text-[#F6F0E6] focus:border focus:border-[#DAB45F] focus:text-sm"
           >
             {t.nav.skipToContent}
           </a>
