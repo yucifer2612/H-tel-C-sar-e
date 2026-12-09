@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { CesareeConciergeWidget } from './components/CesareeConciergeWidget';
 import { Footer } from './components/Footer';
+import { HeritageEntranceIntro } from './components/HeritageEntranceIntro';
 import { MobileStickyBar } from './components/MobileStickyBar';
 import { Navbar } from './components/Navbar';
 import { ReadingProgressBar } from './components/ReadingProgressBar';
@@ -65,6 +66,7 @@ function AppShell() {
   return (
     <PublicSiteProvider>
       <SiteControlProvider>
+        <HeritageEntranceIntro />
         <SeoHead />
         <ReadingProgressBar />
         <div className="min-h-screen flex flex-col bg-stone-canvas text-iron-ink transition-colors duration-200">

@@ -406,6 +406,51 @@ html[data-theme="dark"] {
     border-bottom-left-radius: 2px;
     border-bottom-right-radius: 2px;
   }
+
+  /* Heritage Entrance Intro Texture & Specular Champagne Sheen */
+  .cs-intro-grain {
+    background-image:
+      radial-gradient(rgba(217, 182, 107, 0.055) 1px, transparent 0),
+      radial-gradient(rgba(250, 246, 238, 0.025) 1px, transparent 0);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+  }
+
+  .cs-intro-sheen::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -130%;
+    width: 75%;
+    height: 140%;
+    background: linear-gradient(
+      112deg,
+      transparent 0%,
+      rgba(240, 214, 147, 0.04) 34%,
+      rgba(240, 214, 147, 0.16) 50%,
+      rgba(240, 214, 147, 0.04) 66%,
+      transparent 100%
+    );
+    transform: skewX(-16deg);
+    animation: cs-intro-sheen-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
+  }
+}
+
+@keyframes cs-intro-sheen-sweep {
+  0% {
+    transform: translateX(0) skewX(-16deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(420%) skewX(-16deg);
+    opacity: 0;
+  }
 }
 
 .leaflet-container {

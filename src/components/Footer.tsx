@@ -1,14 +1,22 @@
 import React from 'react';
-import { MapPin, Phone, Mail, Shield } from 'lucide-react';
+import { MapPin, Phone, Mail, Shield, Sparkles } from 'lucide-react';
 import { BrandCrest } from './BrandCrest';
 import { useLocale } from '../context/LocaleContext';
 import { usePublicSite } from '../context/PublicSiteContext';
 import { AppLink, useRouter } from '../context/RouterContext';
+import { useSiteControl } from '../context/SiteControlContext';
 
 export function Footer() {
-  const { t, pick } = useLocale();
+  const { locale, t, pick } = useLocale();
   const { settings } = usePublicSite();
   const { pathname } = useRouter();
+  const { replayIntro } = useSiteControl();
+  const replayLabel =
+    locale === 'ar'
+      ? 'إعادة المقدمة'
+      : locale === 'en'
+        ? 'Replay entrance'
+        : 'Revoir l’introduction';
   const year = new Date().getFullYear();
   const needsBottomBarSpace = pathname !== '/booking' && pathname !== '/reserver';
 
@@ -85,6 +93,16 @@ export function Footer() {
                 <AppLink to="/policies" className="hover:text-[#D4AF63] transition-colors">
                   {t.nav.policies}
                 </AppLink>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={replayIntro}
+                  className="inline-flex items-center gap-1.5 text-[#C8C1B4] hover:text-[#D4AF63] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{replayLabel}</span>
+                </button>
               </li>
               <li>
                 <AppLink
