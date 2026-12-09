@@ -223,7 +223,7 @@ export class CesareeAudioEngine {
     }
 
     if (!workletReady && !this.aborted && typeof this.inputCtx.createScriptProcessor === 'function') {
-      const processor = this.inputCtx.createScriptProcessor(2048, 1, 1);
+      const processor = this.inputCtx.createScriptProcessor(1024, 1, 1);
       const sampleRate = this.inputCtx.sampleRate || 16000;
       const ratio = sampleRate / 16000;
       processor.onaudioprocess = (e) => {
@@ -299,7 +299,7 @@ export class CesareeAudioEngine {
     source.connect(this.outputGain);
 
     const now = this.outputCtx.currentTime;
-    const startAt = Math.max(now + 0.02, this.nextStartTime);
+    const startAt = Math.max(now + 0.008, this.nextStartTime);
     this.nextStartTime = startAt + buffer.duration / source.playbackRate.value;
 
     this.activeSources.add(source);

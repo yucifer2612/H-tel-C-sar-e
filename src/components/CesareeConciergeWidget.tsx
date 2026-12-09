@@ -1140,12 +1140,12 @@ export function CesareeConciergeWidget() {
                   {/* Live Transcripts & Errors */}
                   <div className="w-full space-y-2 text-start max-h-36 overflow-y-auto">
                     {liveUserTranscript && (
-                      <div className="p-2.5 bg-cypress text-[#F6F0E6] text-xs rounded-[2px]">
+                      <div dir="auto" className="p-2.5 bg-cypress text-[#F6F0E6] text-xs rounded-[2px]">
                         {liveUserTranscript}
                       </div>
                     )}
                     {liveBotTranscript && (
-                      <div className="p-2.5 bg-surface-card border border-hairline text-iron-ink text-xs rounded-[2px]">
+                      <div dir="auto" className="p-2.5 bg-surface-card border border-hairline text-iron-ink text-xs rounded-[2px]">
                         {liveBotTranscript}
                       </div>
                     )}

@@ -5,9 +5,11 @@
  * Guest-facing errors intentionally avoid third-party AI vendor branding.
  */
 import {
+  EndSensitivity,
   GoogleGenAI,
   Modality,
   StartSensitivity,
+  ThinkingLevel,
   Type,
   type FunctionCall,
   type FunctionDeclaration,
@@ -490,11 +492,15 @@ export class CesareeRealtimeVoiceController {
 
       if (!minimalSetup) {
         liveConfig.tools = [{ functionDeclarations: CESAREE_VOICE_TOOL_DECLARATIONS }];
+        liveConfig.thinkingConfig = model.toLowerCase().includes('2.5')
+          ? { thinkingBudget: 0 }
+          : { thinkingLevel: ThinkingLevel.MINIMAL };
         liveConfig.realtimeInputConfig = {
           automaticActivityDetection: {
-            startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_LOW,
-            prefixPaddingMs: 200,
-            silenceDurationMs: 650,
+            startOfSpeechSensitivity: StartSensitivity.START_SENSITIVITY_HIGH,
+            endOfSpeechSensitivity: EndSensitivity.END_SENSITIVITY_HIGH,
+            prefixPaddingMs: 100,
+            silenceDurationMs: 280,
           },
         };
       }

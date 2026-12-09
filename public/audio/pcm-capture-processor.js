@@ -6,7 +6,7 @@ class CesareePcmCaptureProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this._buffer = [];
-    this._chunkSamples = 1600; // ~100ms at 16kHz
+    this._chunkSamples = 640; // ~40ms at 16kHz (Google Live API recommended low-latency cadence)
     this._phase = 0;
   }
 

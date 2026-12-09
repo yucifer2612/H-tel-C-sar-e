@@ -6465,14 +6465,19 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
   }
   const apiVersion = cleanEnv(process.env.GEMINI_LIVE_API_VERSION) || "v1alpha";
   const excludeModels = Array.isArray(req.body?.excludeModels) ? req.body.excludeModels.map((x) => String(x || "").trim()).filter(Boolean).slice(0, 6) : [];
-  const { model: liveModel, availableModels } = await resolveLiveModelForKey(apiKey, apiVersion, excludeModels);
   const expireTime = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
   const newSessionExpireTime = new Date(Date.now() + 60 * 1e3).toISOString();
+  let liveModel = DEFAULT_FALLBACK_LIVE_MODEL;
   try {
     const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion } });
-    const authToken = await ai.authTokens.create({
-      config: { uses: 1, expireTime, newSessionExpireTime }
-    });
+    const [{ model: resolvedModel, availableModels }, authToken, liveKnowledge] = await Promise.all([
+      resolveLiveModelForKey(apiKey, apiVersion, excludeModels),
+      ai.authTokens.create({
+        config: { uses: 1, expireTime, newSessionExpireTime }
+      }),
+      buildLiveHotelKnowledgeContext(locale)
+    ]);
+    liveModel = resolvedModel;
     if (!authToken?.name) {
       console.warn("[cesaree-voice /api/live-token] Empty ephemeral token returned.", { apiVersion, liveModel });
       if (strictRealtime) {
@@ -6492,21 +6497,18 @@ conciergeLiveRouter.post("/live-token", async (req, res) => {
       });
       return;
     }
-    const liveKnowledge = await buildLiveHotelKnowledgeContext(locale);
-    const recentSummary = Array.isArray(req.body?.history) ? req.body.history.slice(-6).filter((m) => m && typeof m.content === "string" && m.content.trim()).map((m) => `${m.role === "assistant" ? "Concierge" : "Visiteur"}: ${m.content.trim().slice(0, 240)}`).join("\n") : "";
+    const recentSummary = Array.isArray(req.body?.history) ? req.body.history.slice(-4).filter((m) => m && typeof m.content === "string" && m.content.trim()).map((m) => `${m.role === "assistant" ? "Concierge" : "Visiteur"}: ${m.content.trim().slice(0, 200)}`).join("\n") : "";
     const pathname = typeof req.body?.pathname === "string" && req.body.pathname.startsWith("/") ? req.body.pathname.slice(0, 80) : "/";
-    const preferredLangNote = locale === "ar" ? "Langue actuelle du site : arabe (r\xE9pondez naturellement en arabe ou en darja alg\xE9rienne, et adaptez-vous si le visiteur change de langue)." : locale === "en" ? "Current site language: English (respond naturally in English, and seamlessly switch if the guest speaks French or Arabic)." : "Langue actuelle du site : fran\xE7ais (r\xE9pondez naturellement en fran\xE7ais, et passez en arabe, darja ou anglais si le visiteur change de langue).";
+    const defaultLang = locale === "ar" ? "arabe" : locale === "en" ? "anglais" : "fran\xE7ais";
     const systemInstruction = [
-      "Vous \xEAtes la Conciergerie Vocale de l\u2019H\xF4tel C\xE9sar\xE9e \xE0 Cherchell, Alg\xE9rie (devise officielle : \xAB Histoire et Culture \xBB).",
-      "Parlez avec \xE9l\xE9gance, chaleur, calme et concision (2 \xE0 3 phrases fluides par r\xE9ponse, sans markdown ni listes r\xE9cit\xE9es m\xE9caniquement).",
-      "Ne mentionnez jamais de fournisseur d\u2019intelligence artificielle tiers.",
-      preferredLangNote,
-      `Page actuellement consult\xE9e par le visiteur : ${pathname}`,
-      "Utilisez les outils disponibles pour v\xE9rifier les disponibilit\xE9s en direct (`check_availability_and_quote`), pr\xE9senter les chambres (`search_accommodations`), consulter le restaurant/les \xE9v\xE9nements (`get_dining_and_events`), localiser Cherchell (`get_location_and_heritage`), v\xE9rifier un dossier (`get_booking_status`), guider le visiteur vers une page (`navigate_site`), ou alerter la r\xE9ception (`request_human_assistance`).",
-      "Ne citez que des informations v\xE9rifi\xE9es issues du contexte ou des r\xE9ponses d\u2019outils. N\u2019inventez jamais de tarifs, horaires, capacit\xE9s ou distances.",
-      recentSummary ? `HISTORIQUE R\xC9CENT (\xE0 poursuivre naturellement) :
+      "Vous \xEAtes la Conciergerie Vocale en direct de l\u2019H\xF4tel C\xE9sar\xE9e \xE0 Cherchell, Alg\xE9rie (\xAB Histoire et Culture \xBB).",
+      "R\xC8GLE DE VITESSE : R\xE9pondez imm\xE9diatement, en 1 \xE0 2 phrases courtes, naturelles et chaleureuses, sans markdown ni longues listes.",
+      `R\xC8GLE DE LANGUE STRICTE : R\xE9pondez TOUJOURS uniquement dans la langue parl\xE9e par le visiteur (s\u2019il parle en arabe ou en darja alg\xE9rienne, r\xE9pondez 100 % en arabe/darja naturel sans m\xE9langer de fran\xE7ais ; s\u2019il parle fran\xE7ais, r\xE9pondez en fran\xE7ais ; s\u2019il parle anglais, en anglais). Langue par d\xE9faut seulement avant sa premi\xE8re phrase : ${defaultLang}.`,
+      "Ne mentionnez jamais de fournisseur d\u2019IA tiers. Ne citez que des informations v\xE9rifi\xE9es (donn\xE9es ci-dessous ou r\xE9sultats d\u2019outils).",
+      `Page ouverte : ${pathname}. Outils disponibles : check_availability_and_quote, search_accommodations, get_dining_and_events, get_location_and_heritage, get_booking_status, navigate_site, request_human_assistance.`,
+      recentSummary ? `HISTORIQUE :
 ${recentSummary}` : "",
-      "--- DONN\xC9ES V\xC9RIFI\xC9ES EN DIRECT (H\xD4TEL C\xC9SAR\xC9E) ---",
+      "--- DONN\xC9ES H\xD4TEL C\xC9SAR\xC9E ---",
       liveKnowledge
     ].filter(Boolean).join("\n\n");
     res.json({

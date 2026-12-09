@@ -234,15 +234,21 @@ conciergeLiveRouter.post('/live-token', async (req, res) => {
   const excludeModels = Array.isArray(req.body?.excludeModels)
     ? req.body.excludeModels.map((x: unknown) => String(x || '').trim()).filter(Boolean).slice(0, 6)
     : [];
-  const { model: liveModel, availableModels } = await resolveLiveModelForKey(apiKey, apiVersion, excludeModels);
   const expireTime = new Date(Date.now() + 15 * 60 * 1000).toISOString();
   const newSessionExpireTime = new Date(Date.now() + 60 * 1000).toISOString();
 
+  let liveModel = DEFAULT_FALLBACK_LIVE_MODEL;
   try {
     const ai = new GoogleGenAI({ apiKey, httpOptions: { apiVersion } });
-    const authToken = await ai.authTokens.create({
-      config: { uses: 1, expireTime, newSessionExpireTime },
-    });
+    // Run model discovery, ephemeral token minting, and live hotel DB context in parallel for fast connect
+    const [{ model: resolvedModel, availableModels }, authToken, liveKnowledge] = await Promise.all([
+      resolveLiveModelForKey(apiKey, apiVersion, excludeModels),
+      ai.authTokens.create({
+        config: { uses: 1, expireTime, newSessionExpireTime },
+      }),
+      buildLiveHotelKnowledgeContext(locale),
+    ]);
+    liveModel = resolvedModel;
 
     if (!authToken?.name) {
       console.warn('[cesaree-voice /api/live-token] Empty ephemeral token returned.', { apiVersion, liveModel });
@@ -264,12 +270,11 @@ conciergeLiveRouter.post('/live-token', async (req, res) => {
       return;
     }
 
-    const liveKnowledge = await buildLiveHotelKnowledgeContext(locale);
     const recentSummary = Array.isArray(req.body?.history)
       ? req.body.history
-          .slice(-6)
+          .slice(-4)
           .filter((m: any) => m && typeof m.content === 'string' && m.content.trim())
-          .map((m: any) => `${m.role === 'assistant' ? 'Concierge' : 'Visiteur'}: ${m.content.trim().slice(0, 240)}`)
+          .map((m: any) => `${m.role === 'assistant' ? 'Concierge' : 'Visiteur'}: ${m.content.trim().slice(0, 200)}`)
           .join('\n')
       : '';
     const pathname =
@@ -277,23 +282,16 @@ conciergeLiveRouter.post('/live-token', async (req, res) => {
         ? req.body.pathname.slice(0, 80)
         : '/';
 
-    const preferredLangNote =
-      locale === 'ar'
-        ? 'Langue actuelle du site : arabe (répondez naturellement en arabe ou en darja algérienne, et adaptez-vous si le visiteur change de langue).'
-        : locale === 'en'
-          ? 'Current site language: English (respond naturally in English, and seamlessly switch if the guest speaks French or Arabic).'
-          : 'Langue actuelle du site : français (répondez naturellement en français, et passez en arabe, darja ou anglais si le visiteur change de langue).';
+    const defaultLang = locale === 'ar' ? 'arabe' : locale === 'en' ? 'anglais' : 'français';
 
     const systemInstruction = [
-      'Vous êtes la Conciergerie Vocale de l’Hôtel Césarée à Cherchell, Algérie (devise officielle : « Histoire et Culture »).',
-      'Parlez avec élégance, chaleur, calme et concision (2 à 3 phrases fluides par réponse, sans markdown ni listes récitées mécaniquement).',
-      'Ne mentionnez jamais de fournisseur d’intelligence artificielle tiers.',
-      preferredLangNote,
-      `Page actuellement consultée par le visiteur : ${pathname}`,
-      'Utilisez les outils disponibles pour vérifier les disponibilités en direct (`check_availability_and_quote`), présenter les chambres (`search_accommodations`), consulter le restaurant/les événements (`get_dining_and_events`), localiser Cherchell (`get_location_and_heritage`), vérifier un dossier (`get_booking_status`), guider le visiteur vers une page (`navigate_site`), ou alerter la réception (`request_human_assistance`).',
-      'Ne citez que des informations vérifiées issues du contexte ou des réponses d’outils. N’inventez jamais de tarifs, horaires, capacités ou distances.',
-      recentSummary ? `HISTORIQUE RÉCENT (à poursuivre naturellement) :\n${recentSummary}` : '',
-      '--- DONNÉES VÉRIFIÉES EN DIRECT (HÔTEL CÉSARÉE) ---',
+      'Vous êtes la Conciergerie Vocale en direct de l’Hôtel Césarée à Cherchell, Algérie (« Histoire et Culture »).',
+      'RÈGLE DE VITESSE : Répondez immédiatement, en 1 à 2 phrases courtes, naturelles et chaleureuses, sans markdown ni longues listes.',
+      `RÈGLE DE LANGUE STRICTE : Répondez TOUJOURS uniquement dans la langue parlée par le visiteur (s’il parle en arabe ou en darja algérienne, répondez 100 % en arabe/darja naturel sans mélanger de français ; s’il parle français, répondez en français ; s’il parle anglais, en anglais). Langue par défaut seulement avant sa première phrase : ${defaultLang}.`,
+      'Ne mentionnez jamais de fournisseur d’IA tiers. Ne citez que des informations vérifiées (données ci-dessous ou résultats d’outils).',
+      `Page ouverte : ${pathname}. Outils disponibles : check_availability_and_quote, search_accommodations, get_dining_and_events, get_location_and_heritage, get_booking_status, navigate_site, request_human_assistance.`,
+      recentSummary ? `HISTORIQUE :\n${recentSummary}` : '',
+      '--- DONNÉES HÔTEL CÉSARÉE ---',
       liveKnowledge,
     ]
       .filter(Boolean)
